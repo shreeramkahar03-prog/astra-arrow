@@ -300,6 +300,12 @@
             <svg id="soundOnIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             <svg id="soundOffIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
           </button>
+          <button id="restartBtn" class="glass-pill icon-btn" aria-label="Restart level" title="Quick Restart">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="musicBtn" class="glass-pill icon-btn" aria-label="Toggle music" title="Background Music">
+            <span id="musicLabel" style="font-size:15px;font-weight:900;">♪</span>
+          </button>
           <button id="pauseBtn" class="glass-pill icon-btn" aria-label="Pause">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
@@ -466,6 +472,7 @@
           </div>
           <button id="closeTrophiesBtn" class="icon-btn btn-secondary" style="width:34px;height:34px;">✕</button>
         </div>
+        <div id="careerStats" class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));"></div>
         <div id="trophiesGrid" class="ach-grid"></div>
       </div>
     </div>
@@ -1279,6 +1286,14 @@
     }
 
     function openTrophies() {
+      const c = save.counters || {};
+      $('careerStats').innerHTML =
+        statCard('Targets Hit', c.hits || 0) +
+        statCard('Bosses Slain', c.bosses || 0) +
+        statCard('Total Stars', `★ ${totalStars()}`) +
+        statCard('Ricochets', c.bounces || 0) +
+        statCard('Prism Splits', c.prisms || 0) +
+        statCard('Portal Warps', c.portals || 0);
       const grid = $('trophiesGrid'); grid.innerHTML = '';
       $('trophySummary').textContent = `${save.achievements.length} / ${ACHIEVEMENTS.length} Unlocked (+50 ● each)`;
       ACHIEVEMENTS.forEach(a => {
@@ -1402,6 +1417,7 @@
       if (t.dead) return;
       t.hp -= dmg; t.hitFlash = 0.16;
       state.combo += 1; state.maxCombo = Math.max(state.maxCombo, state.combo);
+      if (state.combo === 5) showBanner('FEVER MODE ×2!', '+1 Bonus Damage & Double Gold!', 1300);
       if (state.combo >= 5) unlockAch('combo5');
       if (state.combo >= 10) unlockAch('combo10');
       const critMul = isCrit ? (1.5 + (save.upgrades.crit || 0) * 0.25) : 1;
@@ -2074,12 +2090,56 @@
       spawnParticles(W * 0.5, H * 0.4, '#fbbf24', 24, 280, 4, 0.7);
       syncMenuBadges();
     });
+    $('restartBtn').addEventListener('click', () => { if (state.screen === 'playing') startMode(state.mode, state.stage); });
     $('pauseBtn').addEventListener('click', openPause);
     $('muteBtn').addEventListener('click', () => {
       sfx.muted = !sfx.muted;
       $('soundOnIcon').classList.toggle('hidden', sfx.muted);
       $('soundOffIcon').classList.toggle('hidden', !sfx.muted);
     });
+
+    // Procedural ambient synth music loop (adaptive to biome, Boss & Fever!)
+    let musicOn = true, musicStep = 0;
+    const biomeRoots = { neon: 110, solar: 130.81, frost: 146.83, caldera: 98, astral: 123.47 };
+    const scaleRatios = [1, 1.189, 1.335, 1.498, 1.782, 2.0];
+    function syncMusicIcon() {
+      $('musicLabel').style.opacity = musicOn ? '1' : '0.38';
+      $('musicLabel').style.textDecoration = musicOn ? 'none' : 'line-through';
+    }
+    $('musicBtn').addEventListener('click', () => {
+      sfx.init(); musicOn = !musicOn; syncMusicIcon();
+    });
+    setInterval(() => {
+      if (!musicOn || sfx.muted || !sfx.ctx || sfx.ctx.state !== 'running' || state.screen !== 'playing') return;
+      const b = getBiome(state.stage);
+      const isBoss = targets.some(t => t.kind === 'boss' && !t.dead);
+      const root = biomeRoots[b.id] || 110;
+      const pat = [0, 3, 2, 4, 0, 2, 5, 3];
+      const note = root * scaleRatios[pat[musicStep % pat.length] % scaleRatios.length];
+      sfx.tone(note, note * 0.995, 0.34, isBoss ? 'sawtooth' : 'sine', isBoss ? 0.028 : 0.022);
+      if (isBoss || state.fever || musicStep % 2 === 0) {
+        sfx.tone(root * 0.5, root * 0.48, 0.16, 'triangle', isBoss || state.fever ? 0.04 : 0.025);
+      }
+      musicStep++;
+    }, 360);
+
+    // Android hardware Back button handler (called from native MainActivity)
+    window.__astraBack = function () {
+      if (!armoryOverlay.classList.contains('hidden')) { armoryOverlay.classList.add('hidden'); return true; }
+      if (!levelsOverlay.classList.contains('hidden')) { levelsOverlay.classList.add('hidden'); return true; }
+      if (!missionsOverlay.classList.contains('hidden')) { missionsOverlay.classList.add('hidden'); return true; }
+      if (!trophiesOverlay.classList.contains('hidden')) { trophiesOverlay.classList.add('hidden'); return true; }
+      if (!modalOverlay.classList.contains('hidden') && state.screen === 'paused') {
+        state.screen = 'playing'; modalOverlay.classList.add('hidden'); return true;
+      }
+      if (state.screen === 'playing') { openPause(); return true; }
+      return false;
+    };
+
+    // Keep Android screen awake while playing
+    try {
+      if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
+    } catch (e) {}
 
     // ==================== LOOP ====================
     let lastTs = performance.now();
