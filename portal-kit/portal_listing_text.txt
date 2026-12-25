@@ -1,0 +1,62 @@
+========================================
+ASTRA ARROW — VORTEX APEX
+WEB PORTAL & APP STORE LISTING KIT
+========================================
+
+TITLE:
+Astra Arrow: Vortex Apex
+
+SHORT DESCRIPTION (80–120 chars):
+Advanced physics archery with 50 stages, 10 bosses, 30 puzzles, warp portals, gravity wells & slow-mo Focus!
+
+FULL DESCRIPTION:
+Master the bow in Astra Arrow: Vortex Apex — a fast, juicy physics archery game packed with next-gen mechanics!
+
+FEATURES:
+• 50 Campaign Stages across 6 Biomes: Neon Horizon, Solar Dunes, Frost Citadel, Crimson Caldera, Astral Void & Quantum Apex
+• 10 Multi-Phase Boss Battles with rotating energy shields & Enraged Phase 2
+• 30 Trickshot Arena Puzzles featuring moving gates, double gravity wells, portal banks, glass fortresses & chain booms
+• 6 Tactical Arrow Types: Steel (∞), ×3 Fan Split, Blast (AoE), Bounce (Ricochet ×4), Laser (Pierce shields & walls), and Storm (Chain Lightning stun)
+• Bullet-Time Slow-Mo Focus & Active Deflect Shield (E)
+• Warp Portals (Blue ⇄ Orange) & Curved Black-Hole Gravity Wells — accurately simulated in the live dotted aim line!
+• Fever ×2 Mode, Golden Bonus Drones, Daily Gifts, Daily Missions, 12 Trophies, 6 Upgrades & 6 Glowing Bow Skins
+• Adaptive background synth music, crisp sound effects, haptic feedback & Light/Dark theme toggle
+
+CONTROLS:
+• Mobile / Touch: Drag back anywhere on screen & release to shoot. Hold Focus for slow-mo. Tap 🛡 to deflect enemy bolts.
+• Desktop / Mouse + Keyboard: Drag back with mouse to aim & shoot. Keys 1–6 switch arrows, Space holds Focus, E activates Shield, P pauses.
+
+CATEGORY / GENRE:
+Action / Arcade / Archery / Physics Puzzle
+
+TAGS (for CrazyGames / Itch.io / Yandex / GameMonetize):
+archery, bow, arrow, physics, puzzle, trickshot, action, boss, neon, sci-fi, slingshot, mobile, html5, casual, skill
+
+LIVE GAME URL:
+https://shreeramkahar03-prog.github.io/astra-arrow/
+
+PRIVACY POLICY URL:
+https://shreeramkahar03-prog.github.io/astra-arrow/privacy-policy.html
+
+========================================
+PORTAL SUBMISSION CHECKLIST
+========================================
+1. Itch.io (https://itch.io/developers):
+   - Create New Project → Kind: HTML
+   - Upload: astra-arrow-web-portal.zip
+   - Check "This file will be played in the browser"
+   - Cover Image: itch_cover_630x500.png
+   - Enable "Mobile friendly" & "Fullscreen button"
+   - Pricing: $0 or Donate (earn from tips!)
+
+2. CrazyGames (https://developer.crazygames.com):
+   - Submit New Game → Upload astra-arrow-web-portal.zip
+   - Landscape Cover: crazygames_landscape_1920x1080.png
+   - Icon: icon_512x512.png
+   - Privacy Policy: https://shreeramkahar03-prog.github.io/astra-arrow/privacy-policy.html
+   - Note: Portal auto-integrates revenue share once approved!
+
+3. GameMonetize / GameDistribution / Yandex Games:
+   - Upload astra-arrow-web-portal.zip
+   - Use feature_banner_1024x500.png, itch_cover_630x500.png, & icon_512x512.png
+   - Paste title, description, tags & controls above!
