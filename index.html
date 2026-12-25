@@ -7,16 +7,15 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ASTRA ARROW — Vortex Edition</title>
+  <title>ASTRA ARROW — Vortex Evolution v2</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
     :root {
       --bg: #020617;
-      --card: rgba(15, 23, 42, 0.84);
-      --pill: rgba(15, 23, 42, 0.72);
-      --card-solid: #0f172a;
+      --card: rgba(15, 23, 42, 0.86);
+      --pill: rgba(15, 23, 42, 0.74);
       --border: rgba(148, 163, 184, 0.24);
       --fg: #f8fafc;
       --muted: #94a3b8;
@@ -25,14 +24,14 @@
       --accent: #38bdf8;
       --amber: #fbbf24;
       --emerald: #34d399;
+      --purple: #c084fc;
       --danger: #ef4444;
-      --shadow: 0 18px 45px rgba(2, 6, 23, 0.55);
+      --shadow: 0 18px 46px rgba(2, 6, 23, 0.6);
     }
     html.light {
       --bg: #e0f2fe;
-      --card: rgba(255, 255, 255, 0.88);
-      --pill: rgba(255, 255, 255, 0.80);
-      --card-solid: #ffffff;
+      --card: rgba(255, 255, 255, 0.90);
+      --pill: rgba(255, 255, 255, 0.82);
       --border: rgba(15, 23, 42, 0.14);
       --fg: #0f172a;
       --muted: #475569;
@@ -41,415 +40,217 @@
       --accent: #0ea5e9;
       --amber: #d97706;
       --emerald: #059669;
+      --purple: #9333ea;
       --danger: #dc2626;
       --shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
     }
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--fg);
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--fg);
+      user-select: none; -webkit-user-select: none; touch-action: none;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    #app {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      min-height: 420px;
-      overflow: hidden;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: crosshair;
-    }
+    #app { position: relative; width: 100%; height: 100vh; height: 100dvh; min-height: 420px; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
     .hidden { display: none !important; }
     .tabular { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
     .glass-panel {
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: var(--card);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
     }
     .glass-pill {
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      background: var(--pill);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      background: var(--pill); border: 1px solid var(--border);
       box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
     }
-    button {
-      font: inherit;
-      color: inherit;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.96); }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    button:active { transform: scale(0.95); }
 
-    /* Overlays */
-    .vignette {
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    #focusOverlay {
-      background: radial-gradient(circle at center, transparent 40%, rgba(56,189,248,0.22) 82%, rgba(14,165,233,0.45) 100%);
-    }
-    #damageOverlay {
-      background: radial-gradient(circle at center, transparent 38%, rgba(239,68,68,0.48) 100%);
-    }
+    .vignette { pointer-events: none; position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s ease; }
+    #focusOverlay { background: radial-gradient(circle at center, transparent 40%, rgba(56,189,248,0.22) 82%, rgba(14,165,233,0.45) 100%); }
+    #damageOverlay { background: radial-gradient(circle at center, transparent 38%, rgba(239,68,68,0.48) 100%); }
+    #feverOverlay { background: radial-gradient(circle at center, transparent 48%, rgba(251,146,60,0.18) 84%, rgba(249,115,22,0.34) 100%); }
 
     /* Top HUD */
     #hudTop {
-      pointer-events: none;
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      z-index: 20;
-      padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      pointer-events: none; position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+      padding: calc(9px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .hud-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+    .hud-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .pill { border-radius: 12px; padding: 5px 9px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .score-pill { border-radius: 12px; padding: 4px 11px; display: inline-flex; align-items: center; gap: 7px; }
+    #scoreVal { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; }
+    #comboBadge { font-size: 12px; font-weight: 900; padding: 1px 6px; border-radius: 7px; background: var(--primary); color: var(--primary-fg); }
+    #feverTag {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 999px;
+      background: linear-gradient(90deg, #f97316, #fbbf24); color: #0f172a;
     }
-    .hud-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .pill {
-      border-radius: 12px;
-      padding: 6px 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .hud-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .score-pill {
-      border-radius: 12px;
-      padding: 5px 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    #scoreVal { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; }
-    #comboBadge {
-      font-size: 12px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 7px;
-      background: var(--primary);
-      color: var(--primary-fg);
-    }
-    .wind-pill {
-      border-radius: 999px;
-      padding: 2px 9px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .icon-btn {
-      pointer-events: auto;
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s ease;
-    }
-    .coin-dot {
-      display: inline-block;
-      width: 10px; height: 10px;
-      border-radius: 999px;
-      background: #fbbf24;
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
-    }
-    #bossBarWrap {
-      margin: 0 auto;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 999px;
-      padding: 6px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .bar-track {
-      flex: 1;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--border);
-      overflow: hidden;
-    }
-    #bossHpFill {
-      height: 100%;
-      width: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ef4444, #f97316, #facc15);
-      transition: width 0.15s ease;
-    }
+    .wind-pill { border-radius: 999px; padding: 2px 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
+    .icon-btn { pointer-events: auto; width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; }
+    .coin-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.85); }
+    #bossBarWrap { margin: 0 auto; width: 100%; max-width: 440px; border-radius: 999px; padding: 5px 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; }
+    .bar-track { flex: 1; height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    #bossHpFill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #ef4444, #f97316, #facc15); transition: width 0.15s ease; }
 
     /* Bottom Dock */
     #hudBottom {
-      pointer-events: none;
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      z-index: 20;
-      padding: 0 calc(10px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 8px;
+      pointer-events: none; position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
+      padding: 0 calc(8px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 6px;
     }
     .arrow-dock {
-      pointer-events: auto;
-      border-radius: 16px;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      max-width: 72vw;
+      pointer-events: auto; border-radius: 16px; padding: 4px;
+      display: flex; align-items: center; gap: 3px; overflow-x: auto; max-width: 72vw;
     }
     .arrow-dock::-webkit-scrollbar { display: none; }
     .arrow-btn {
-      min-width: 58px;
-      height: 48px;
-      border-radius: 12px;
-      padding: 0 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.15;
-      transition: background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-      white-space: nowrap;
+      min-width: 54px; height: 48px; border-radius: 12px; padding: 0 7px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      font-size: 11px; font-weight: 800; line-height: 1.1; white-space: nowrap; flex-shrink: 0;
+      transition: background 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
-    .arrow-btn .ammo { opacity: 0.8; font-weight: 600; font-size: 11px; }
-    #focusBtn {
-      pointer-events: auto;
-      border-radius: 16px;
-      padding: 0 12px;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+    .arrow-btn .adot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; margin-right: 3px; }
+    .arrow-btn .ammo { opacity: 0.85; font-weight: 700; font-size: 11px; }
+    .right-actions { pointer-events: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    #shieldBtn {
+      width: 46px; height: 54px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; gap: 2px; position: relative; overflow: hidden;
     }
+    #focusBtn { border-radius: 15px; padding: 0 11px; height: 54px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .focus-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
-    .focus-label { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
-    .focus-track { width: 62px; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
-    #focusFill {
-      height: 100%;
-      width: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #06b6d4, #3b82f6);
-    }
+    .focus-label { font-size: 11px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
+    .focus-track { width: 52px; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    #focusFill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #3b82f6); }
 
-    /* Banner Toast & Hint */
+    /* Toasts */
     #bannerToast {
-      pointer-events: none;
-      position: absolute;
-      top: 92px;
-      left: 50%;
-      transform: translate(-50%, -8px);
-      opacity: 0;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 30;
-      border-radius: 16px;
-      padding: 10px 18px;
-      text-align: center;
-      max-width: 90vw;
+      pointer-events: none; position: absolute; top: 88px; left: 50%;
+      transform: translate(-50%, -8px); opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30; border-radius: 16px; padding: 9px 18px; text-align: center; max-width: 90vw;
     }
-    #bannerTitle { font-size: 16px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+    #bannerTitle { font-size: 15px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
     #bannerSub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    #achToast {
+      pointer-events: none; position: absolute; top: 14px; right: 14px;
+      transform: translateY(-16px); opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 60; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+      border-color: rgba(251,191,36,0.55); max-width: 82vw;
+    }
     #aimHint {
-      pointer-events: none;
-      position: absolute;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      max-width: 94vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      pointer-events: none; position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+      z-index: 20; border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Modals & Menu */
-    .overlay-wrap {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .overlay-dim { background: rgba(2, 6, 23, 0.45); }
+    /* Overlays & Cards */
+    .overlay-wrap { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .overlay-dim { background: rgba(2, 6, 23, 0.52); }
     .modal-card {
-      width: 100%;
-      max-width: 560px;
-      max-height: 92dvh;
-      overflow-y: auto;
-      border-radius: 24px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      width: 100%; max-width: 610px; max-height: 92dvh; overflow-y: auto;
+      border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 15px;
     }
     .modal-card::-webkit-scrollbar { display: none; }
     .modal-sm { max-width: 390px; text-align: center; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(6, 182, 212, 0.16);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16); color: var(--accent);
+      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
     }
     .badge-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
-    .title { margin: 8px 0 0; font-size: 32px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+    .title { margin: 7px 0 0; font-size: 31px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
     .title span { color: var(--primary); }
-    .subtitle { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
-    .menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .menu-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .subtitle { margin: 5px 0 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .menu-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
     .mode-card {
-      text-align: left;
-      border-radius: 18px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      text-align: left; border-radius: 17px; padding: 13px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; gap: 3px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
     html.light .mode-card { background: rgba(15, 23, 42, 0.03); }
     .mode-card:hover { border-color: var(--primary); transform: translateY(-2px); }
-    .mode-tag { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
-    .mode-name { font-size: 14px; font-weight: 800; color: var(--fg); margin-top: 2px; }
-    .mode-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
-    .menu-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
+    .mode-tag { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
+    .mode-name { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .mode-desc { font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .quick-btn {
+      position: relative; border-radius: 13px; padding: 9px 6px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 12px; font-weight: 800;
+    }
+    html.light .quick-btn { background: rgba(15, 23, 42, 0.03); }
+    .quick-btn:hover { border-color: var(--primary); }
+    .notif-dot {
+      position: absolute; top: 5px; right: 6px; min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; background: #ef4444; color: #fff; font-size: 11px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .btn {
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       transition: filter 0.15s ease, transform 0.12s ease;
     }
     .btn-primary { background: var(--primary); color: var(--primary-fg); box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35); }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-amber { background: #fbbf24; color: #0f172a; box-shadow: 0 6px 20px rgba(251, 191, 36, 0.3); }
     .btn-secondary { border: 1px solid var(--border); background: var(--pill); color: var(--fg); }
     .btn-block { width: 100%; }
-    .upgrade-row {
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+
+    /* Tabs & Grids */
+    .tab-row { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--border); color: var(--muted); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    .level-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .lvl-card {
+      border-radius: 13px; padding: 9px 4px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 14px; font-weight: 900;
+    }
+    .lvl-card.boss { border-color: rgba(249,115,22,0.55); background: rgba(249,115,22,0.12); }
+    .lvl-card.locked { opacity: 0.4; cursor: not-allowed; }
+    .lvl-stars { font-size: 11px; letter-spacing: 1px; }
+    .biome-header {
+      grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 8px 2px 2px; color: var(--accent);
+    }
+    .upgrade-row, .mission-row {
+      border-radius: 15px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .pip-row { display: flex; gap: 4px; margin-top: 6px; }
-    .pip { width: 20px; height: 6px; border-radius: 999px; background: var(--border); }
-    .skins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .skin-card {
-      text-align: left;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
-      padding: 12px;
-    }
+    .pip { width: 18px; height: 5px; border-radius: 999px; background: var(--border); }
+    .skins-grid, .ach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .skin-card, .ach-card { text-align: left; border-radius: 15px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03); padding: 11px; }
     .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: left; }
-    .stat-box {
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      padding: 9px 11px;
-    }
-    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .stat-box { border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); padding: 8px 10px; }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
     .stat-val { font-size: 15px; font-weight: 900; margin-top: 2px; }
-    .muted { color: var(--muted); }
-    .hide-sm { display: inline; }
     .coin-hud { display: inline-flex; }
+    .prog-bar { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 999px; }
 
-    @keyframes pulseGlow {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.13); } }
     .combo-pop { animation: pulseGlow 0.35s ease-out; }
+    @keyframes giftPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.5); } 50% { box-shadow: 0 0 0 7px rgba(251,191,36,0); } }
+    .gift-pulse { animation: giftPulse 1.8s infinite; }
 
     @media (max-width: 640px) {
       .mode-grid { grid-template-columns: 1fr; }
-      .title { font-size: 27px; }
-      .modal-card { padding: 18px; }
-      .hide-sm { display: none; }
+      .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .level-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .title { font-size: 26px; }
+      .modal-card { padding: 16px; }
       .coin-hud { display: none; }
-      .focus-track { width: 48px; }
-      #focusBtn { padding: 0 10px; gap: 7px; }
-      .arrow-btn { min-width: 52px; padding: 0 6px; }
+      .focus-track { width: 42px; }
+      .arrow-btn { min-width: 50px; padding: 0 5px; }
+      .arrow-dock { max-width: 64vw; }
     }
   </style>
 </head>
@@ -459,6 +260,7 @@
 
     <div id="focusOverlay" class="vignette"></div>
     <div id="damageOverlay" class="vignette"></div>
+    <div id="feverOverlay" class="vignette"></div>
 
     <!-- TOP HUD -->
     <div id="hudTop" class="hidden">
@@ -470,7 +272,7 @@
             <span id="stageNum" class="tabular">1</span>
           </div>
           <div id="arrowsLeftPill" class="hidden glass-pill pill">
-            <span class="muted">ARROWS</span>
+            <span class="muted">PAR</span>
             <span id="arrowsLeftVal" class="tabular" style="color:var(--amber);">5</span>
           </div>
         </div>
@@ -480,40 +282,26 @@
             <span id="scoreVal" class="tabular">0</span>
             <span id="comboBadge" class="hidden tabular">×2</span>
           </div>
-          <div class="glass-pill wind-pill">
-            <span id="windArrow" style="display:inline-block;transition:transform 0.25s ease;">→</span>
-            <span id="windText" class="tabular muted">0.0</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <div class="glass-pill wind-pill">
+              <span id="windArrow" style="display:inline-block;transition:transform 0.25s ease;">→</span>
+              <span id="windText" class="tabular muted">0.0</span>
+            </div>
+            <span id="feverTag" class="hidden">FEVER ×2</span>
           </div>
         </div>
 
         <div class="hud-group">
-          <div class="glass-pill pill coin-hud">
-            <span class="coin-dot"></span>
-            <span id="hudCoins" class="tabular">0</span>
-          </div>
-          <button id="themeBtn" class="glass-pill icon-btn" aria-label="Switch theme" title="Theme">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            </svg>
+          <div class="glass-pill pill coin-hud"><span class="coin-dot"></span><span id="hudCoins" class="tabular">0</span></div>
+          <button id="themeBtn" class="glass-pill icon-btn" aria-label="Switch theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
           </button>
           <button id="muteBtn" class="glass-pill icon-btn" aria-label="Toggle sound">
-            <svg id="soundOnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-            </svg>
-            <svg id="soundOffIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <line x1="23" y1="9" x2="17" y2="15"></line>
-              <line x1="17" y1="9" x2="23" y2="15"></line>
-            </svg>
+            <svg id="soundOnIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <svg id="soundOffIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
           </button>
           <button id="pauseBtn" class="glass-pill icon-btn" aria-label="Pause">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="6" y="4" width="4" height="16"></rect>
-              <rect x="14" y="4" width="4" height="16"></rect>
-            </svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
         </div>
       </div>
@@ -525,93 +313,170 @@
       </div>
     </div>
 
-    <!-- Banner Toast -->
     <div id="bannerToast" class="glass-panel">
       <div id="bannerTitle">STAGE 1</div>
       <div id="bannerSub">Clear all targets</div>
+    </div>
+
+    <div id="achToast" class="glass-panel">
+      <span style="font-size:22px;">🏆</span>
+      <div>
+        <div style="font-size:11px;font-weight:900;color:var(--amber);text-transform:uppercase;">Achievement Unlocked!</div>
+        <div id="achToastName" style="font-size:13px;font-weight:800;">Sharpshooter</div>
+      </div>
     </div>
 
     <!-- BOTTOM ACTION DOCK -->
     <div id="hudBottom" class="hidden">
       <div class="glass-pill arrow-dock">
         <button data-arrow="steel" class="arrow-btn">
-          <span>Steel</span><span class="ammo tabular" data-ammo="steel">∞</span>
+          <span><i class="adot" style="background:#38bdf8;"></i>Steel</span>
+          <span class="ammo tabular" data-ammo="steel">∞</span>
         </button>
         <button data-arrow="split" class="arrow-btn">
-          <span>×3 Fan</span><span class="ammo tabular" data-ammo="split">3</span>
+          <span><i class="adot" style="background:#a78bfa;"></i>×3 Fan</span>
+          <span class="ammo tabular" data-ammo="split">3</span>
         </button>
         <button data-arrow="blast" class="arrow-btn">
-          <span>Blast</span><span class="ammo tabular" data-ammo="blast">2</span>
+          <span><i class="adot" style="background:#fb7185;"></i>Blast</span>
+          <span class="ammo tabular" data-ammo="blast">2</span>
         </button>
         <button data-arrow="bounce" class="arrow-btn">
-          <span>Bounce</span><span class="ammo tabular" data-ammo="bounce">3</span>
+          <span><i class="adot" style="background:#fbbf24;"></i>Bounce</span>
+          <span class="ammo tabular" data-ammo="bounce">3</span>
+        </button>
+        <button data-arrow="pierce" class="arrow-btn">
+          <span><i class="adot" style="background:#2dd4bf;"></i>Laser</span>
+          <span class="ammo tabular" data-ammo="pierce">2</span>
+        </button>
+        <button data-arrow="shock" class="arrow-btn">
+          <span><i class="adot" style="background:#60a5fa;"></i>Storm</span>
+          <span class="ammo tabular" data-ammo="shock">2</span>
         </button>
       </div>
 
-      <button id="focusBtn" class="glass-pill">
-        <div class="focus-meta">
-          <span class="focus-label">Focus</span>
-          <div class="focus-track"><div id="focusFill"></div></div>
-        </div>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-      </button>
+      <div class="right-actions">
+        <button id="shieldBtn" class="glass-pill" title="Deflect Shield (E)">
+          <span style="font-size:15px;">🛡</span>
+          <span id="shieldCd" class="tabular" style="font-size:10px;">RDY</span>
+        </button>
+        <button id="focusBtn" class="glass-pill">
+          <div class="focus-meta">
+            <span class="focus-label">Focus</span>
+            <div class="focus-track"><div id="focusFill"></div></div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+      </div>
     </div>
 
-    <div id="aimHint" class="hidden glass-pill">Drag back &amp; release to shoot • Hold Focus for slow-mo</div>
+    <div id="aimHint" class="hidden glass-pill">Drag back to shoot • Hold Focus for slow-mo • 🛡 Deflect bolts!</div>
 
     <!-- MAIN MENU -->
     <div id="menuOverlay" class="overlay-wrap">
       <div class="glass-panel modal-card">
         <div class="menu-head">
           <div>
-            <div class="badge"><span class="badge-dot"></span>Vortex Edition</div>
+            <div class="badge"><span class="badge-dot"></span>Vortex Evolution v2</div>
             <h1 class="title">ASTRA <span>ARROW</span></h1>
-            <p class="subtitle">Physics archery with slow-mo Focus, ricochet walls, splitter prisms &amp; boss battles.</p>
+            <p class="subtitle">30 Campaign stages, 5 biomes, 6 bosses, 20 trickshot puzzles, portals, gravity wells &amp; laser/storm arrows.</p>
           </div>
           <div class="menu-stats">
             <div class="glass-pill pill"><span class="coin-dot"></span><span id="menuCoins" class="tabular">0</span></div>
             <div style="font-size:12px;color:var(--muted);" class="tabular">Best: <strong id="menuBest" style="color:var(--fg);">0</strong></div>
+            <div style="font-size:11px;color:var(--amber);" class="tabular">★ <span id="menuTotalStars">0</span></div>
           </div>
         </div>
+
+        <button id="dailyGiftBtn" class="hidden btn btn-amber btn-block gift-pulse">
+          🎁 Claim Daily Gift (+<span id="dailyGiftAmt">100</span> Gold • Day <span id="dailyStreak">1</span>)
+        </button>
 
         <div class="mode-grid">
           <button data-start-mode="campaign" class="mode-card">
             <div class="mode-tag" style="color:var(--accent);">Campaign →</div>
-            <div class="mode-name">Waves &amp; Bosses</div>
-            <div class="mode-desc">Shields, turrets &amp; bosses every 3rd stage.</div>
+            <div class="mode-name">30 Stages &amp; 6 Bosses</div>
+            <div class="mode-desc">5 biomes: Neon, Solar, Frost, Lava &amp; Astral Void.</div>
           </button>
           <button data-start-mode="trickshot" class="mode-card">
             <div class="mode-tag" style="color:var(--amber);">Trickshot →</div>
-            <div class="mode-name">Arena Puzzles</div>
-            <div class="mode-desc">Ricochet banks, wind tunnels, prisms &amp; booms.</div>
+            <div class="mode-name">20 Arena Puzzles</div>
+            <div class="mode-desc">Portals, gravity wells, glass, prisms &amp; banks.</div>
           </button>
           <button data-start-mode="endless" class="mode-card">
             <div class="mode-tag" style="color:var(--emerald);">Endless →</div>
-            <div class="mode-name">High Score Run</div>
-            <div class="mode-desc">Shifting wind, fast drones &amp; arrow intercepts.</div>
+            <div class="mode-name">Survival Rush</div>
+            <div class="mode-desc">Golden drones, Fever ×2, intercepts &amp; high scores.</div>
           </button>
         </div>
 
-        <div class="menu-footer">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="openArmoryBtn" class="btn btn-secondary">★ Armory &amp; Skins</button>
-            <button id="menuThemeBtn" class="btn btn-secondary" aria-label="Toggle Theme">☀ / ☾</button>
-          </div>
-          <span class="hide-sm" style="font-size:12px;color:var(--muted);">Keys: 1–4 Arrows • Space Focus</span>
+        <div class="quick-grid">
+          <button id="openLevelsBtn" class="quick-btn"><span>🗺</span><span>Levels</span></button>
+          <button id="openMissionsBtn" class="quick-btn"><span>📋</span><span>Missions</span><span id="missionDot" class="hidden notif-dot">1</span></button>
+          <button id="openArmoryBtn" class="quick-btn"><span>⚡</span><span>Armory</span></button>
+          <button id="openTrophiesBtn" class="quick-btn"><span>🏆</span><span>Trophies</span></button>
         </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);">
+          <button id="menuThemeBtn" class="btn btn-secondary" style="padding:7px 12px;font-size:12px;">☀ / ☾ Theme</button>
+          <span>Keys: 1–6 Arrows • Space Focus • E Shield</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECT -->
+    <div id="levelsOverlay" class="hidden overlay-wrap overlay-dim" style="z-index:50;">
+      <div class="glass-panel modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <h2 style="margin:0;font-size:19px;font-weight:900;">Select Level</h2>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Replay any unlocked stage to earn 3 stars &amp; extra gold.</p>
+          </div>
+          <button id="closeLevelsBtn" class="icon-btn btn-secondary" style="width:34px;height:34px;">✕</button>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn active" data-lvl-tab="campaign">Campaign (30)</button>
+          <button class="tab-btn" data-lvl-tab="trickshot">Trickshot (20)</button>
+        </div>
+        <div id="levelsGrid" class="level-grid"></div>
+      </div>
+    </div>
+
+    <!-- MISSIONS OVERLAY -->
+    <div id="missionsOverlay" class="hidden overlay-wrap overlay-dim" style="z-index:50;">
+      <div class="glass-panel modal-card" style="max-width:480px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:900;">Daily Missions</h2>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Complete quests to claim bonus gold shards.</p>
+          </div>
+          <button id="closeMissionsBtn" class="icon-btn btn-secondary" style="width:34px;height:34px;">✕</button>
+        </div>
+        <div id="missionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- TROPHIES / ACHIEVEMENTS -->
+    <div id="trophiesOverlay" class="hidden overlay-wrap overlay-dim" style="z-index:50;">
+      <div class="glass-panel modal-card" style="max-width:520px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:900;">Trophy Room</h2>
+            <p id="trophySummary" style="margin:2px 0 0;font-size:12px;color:var(--muted);">0 / 12 Unlocked</p>
+          </div>
+          <button id="closeTrophiesBtn" class="icon-btn btn-secondary" style="width:34px;height:34px;">✕</button>
+        </div>
+        <div id="trophiesGrid" class="ach-grid"></div>
       </div>
     </div>
 
     <!-- ARMORY OVERLAY -->
     <div id="armoryOverlay" class="hidden overlay-wrap overlay-dim" style="z-index:50;">
-      <div class="glass-panel modal-card" style="max-width:480px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:12px;gap:10px;">
+      <div class="glass-panel modal-card" style="max-width:510px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px;gap:10px;">
           <div>
             <h2 style="margin:0;font-size:18px;font-weight:900;">Armory &amp; Bow Skins</h2>
-            <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Upgrade your bow using earned gold shards.</p>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Power up your loadout &amp; unlock mythic skins.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <div class="glass-pill pill"><span class="coin-dot"></span><span id="armoryCoins" class="tabular">0</span></div>
@@ -619,7 +484,7 @@
           </div>
         </div>
         <div id="upgradesList" style="display:flex;flex-direction:column;gap:8px;"></div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;">
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
           <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">Bow Skins</div>
           <div id="skinsGrid" class="skins-grid"></div>
         </div>
@@ -645,39 +510,85 @@
   (() => {
     'use strict';
 
-    // ==================== POLYFILLS FOR OLDER ANDROID WEBVIEWS ====================
-    function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+    // ==================== POLYFILLS ====================
+    const cloneObj = (o) => JSON.parse(JSON.stringify(o));
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
         const rr = Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
-        this.moveTo(x + rr, y);
-        this.lineTo(x + w - rr, y);
-        this.quadraticCurveTo(x + w, y, x + w, y + rr);
-        this.lineTo(x + w, y + h - rr);
-        this.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-        this.lineTo(x + rr, y + h);
-        this.quadraticCurveTo(x, y + h, x, y + h - rr);
-        this.lineTo(x, y + rr);
-        this.quadraticCurveTo(x, y, x + rr, y);
+        this.moveTo(x + rr, y); this.lineTo(x + w - rr, y); this.quadraticCurveTo(x + w, y, x + w, y + rr);
+        this.lineTo(x + w, y + h - rr); this.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        this.lineTo(x + rr, y + h); this.quadraticCurveTo(x, y + h, x, y + h - rr);
+        this.lineTo(x, y + rr); this.quadraticCurveTo(x, y, x + rr, y);
         return this;
       };
     }
+    const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+    const todayKey = () => new Date().toISOString().slice(0, 10);
 
-    function buzz(ms) {
-      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
-    }
+    // ==================== BIOMES, SKINS, UPGRADES, ACHIEVEMENTS ====================
+    const BIOMES = [
+      { id: 'neon',    name: 'Neon Horizon',    range: [1, 6],   sky: ['#020617','#0f172a','#164e63'], ridge1: 'rgba(30,41,59,0.78)', ridge2: 'rgba(15,23,42,0.94)', orb: 'rgba(56,189,248,0.34)', weather: 'stars',  accent: '#22d3ee' },
+      { id: 'solar',   name: 'Solar Dunes',     range: [7, 12],  sky: ['#451a03','#9a3412','#f59e0b'], ridge1: 'rgba(120,53,15,0.58)', ridge2: 'rgba(69,26,3,0.88)',  orb: 'rgba(254,240,138,0.6)', weather: 'dust',   accent: '#fbbf24' },
+      { id: 'frost',   name: 'Frost Citadel',   range: [13, 18], sky: ['#082f49','#0c4a6e','#38bdf8'], ridge1: 'rgba(125,211,252,0.32)', ridge2: 'rgba(15,23,42,0.78)', orb: 'rgba(224,242,254,0.65)', weather: 'snow',  accent: '#7dd3fc' },
+      { id: 'caldera', name: 'Crimson Caldera', range: [19, 24], sky: ['#1c0a0a','#450a0a','#991b1b'], ridge1: 'rgba(127,29,29,0.52)', ridge2: 'rgba(28,10,10,0.94)', orb: 'rgba(251,146,60,0.55)', weather: 'embers', accent: '#fb7185' },
+      { id: 'astral',  name: 'Astral Void',     range: [25, 30], sky: ['#09031c','#1e1b4b','#4c1d95'], ridge1: 'rgba(76,29,149,0.45)', ridge2: 'rgba(15,10,35,0.95)', orb: 'rgba(216,180,254,0.5)', weather: 'nebula', accent: '#c084fc' }
+    ];
+    const BOSS_NAMES = { 5: 'IRON CITADEL', 10: 'SANDSTORM COLOSSUS', 15: 'CRYO WARDEN', 20: 'MAGMA OVERLORD', 25: 'PLASMA HYDRA', 30: 'VORTEX SOVEREIGN' };
 
-    // ==================== STORAGE & PROGRESSION ====================
+    const SKINS = {
+      cyber:   { id: 'cyber',   name: 'Cyber Cyan',     cost: 0,   bow: '#22d3ee', string: '#e0f2fe', trail: '#06b6d4', glow: 'rgba(34,211,238,0.65)' },
+      solar:   { id: 'solar',   name: 'Solar Gold',     cost: 180, bow: '#fbbf24', string: '#fef3c7', trail: '#f97316', glow: 'rgba(251,191,36,0.7)' },
+      emerald: { id: 'emerald', name: 'Emerald Viper',  cost: 280, bow: '#34d399', string: '#d1fae5', trail: '#10b981', glow: 'rgba(52,211,153,0.7)' },
+      astral:  { id: 'astral',  name: 'Astral Violet',  cost: 420, bow: '#c084fc', string: '#f3e8ff', trail: '#a855f7', glow: 'rgba(192,132,252,0.75)' },
+      crimson: { id: 'crimson', name: 'Crimson Dragon', cost: 650, bow: '#fb7185', string: '#ffe4e6', trail: '#ef4444', glow: 'rgba(244,63,94,0.75)' },
+      mythic:  { id: 'mythic',  name: 'Prismatic Myth', cost: 950, bow: '#f0abfc', string: '#ffffff', trail: '#38bdf8', glow: 'rgba(240,171,252,0.8)', rainbow: true }
+    };
+
+    const UPGRADE_DEFS = [
+      { key: 'power',  name: 'Bow Tension',     desc: '+10% launch power & arrow damage', max: 5, baseCost: 60 },
+      { key: 'focus',  name: 'Focus Core',      desc: '+22% slow-mo duration & recharge', max: 5, baseCost: 65 },
+      { key: 'crit',   name: 'Hawk Optics',     desc: '+25% crit bonus & longer aim arc', max: 5, baseCost: 70 },
+      { key: 'quiver', name: 'Tactical Quiver', desc: '+1 ammo for ALL special arrows',   max: 4, baseCost: 85 },
+      { key: 'armor',  name: 'Aegis Heart',     desc: '+1 Max HP & faster deflect shield', max: 3, baseCost: 110 },
+      { key: 'magnet', name: 'Gold Harvest',    desc: '+20% bonus gold every hit & win',  max: 4, baseCost: 90 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_hit',   name: 'First Blood',     desc: 'Destroy your first target' },
+      { id: 'combo5',      name: 'Fever Unlocked',  desc: 'Reach a ×5 combo chain' },
+      { id: 'combo10',     name: 'Combo God',       desc: 'Reach a ×10 combo chain' },
+      { id: 'bank3',       name: 'Ricochet King',   desc: 'Land 3 ricochet bank hits' },
+      { id: 'prism3',      name: 'Prism Master',    desc: 'Trigger 3 prism splits' },
+      { id: 'portal1',     name: 'Portal Jumper',   desc: 'Shoot an arrow through a portal' },
+      { id: 'shock1',      name: 'Storm Caller',    desc: 'Chain lightning across targets' },
+      { id: 'intercept1',  name: 'Reflex Legend',   desc: 'Intercept an enemy arrow mid-air' },
+      { id: 'golden1',     name: 'Treasure Hunter', desc: 'Shoot down a Golden Drone' },
+      { id: 'boss1',       name: 'Boss Slayer',     desc: 'Defeat your first Boss' },
+      { id: 'puzzle10',    name: 'Trickshot Ace',   desc: 'Clear 10 Trickshot puzzles' },
+      { id: 'stage30',     name: 'Vortex Sovereign', desc: 'Beat Campaign Stage 30' }
+    ];
+
+    const MISSION_POOL = [
+      { key: 'hits',       label: 'Destroy 15 targets',      goal: 15, reward: 90 },
+      { key: 'bullseyes',  label: 'Land 4 Bullseyes',        goal: 4,  reward: 110 },
+      { key: 'bounces',    label: 'Hit 2 Ricochet Banks',    goal: 2,  reward: 100 },
+      { key: 'prisms',     label: 'Split 2 arrows in Prisms', goal: 2, reward: 95 },
+      { key: 'barrels',    label: 'Detonate 2 Barrels',      goal: 2,  reward: 85 },
+      { key: 'bosses',     label: 'Defeat 1 Boss',           goal: 1,  reward: 150 },
+      { key: 'intercepts', label: 'Intercept 1 enemy arrow', goal: 1,  reward: 120 },
+      { key: 'portals',    label: 'Fire through 2 Portals',  goal: 2,  reward: 105 }
+    ];
+
+    // ==================== SAVE ====================
     const STORAGE_KEY = 'astra_arrow_vortex_save_v1';
     const DEFAULT_SAVE = {
-      coins: 120,
-      bestScore: 0,
-      bestStage: 1,
-      trickshotUnlocked: 1,
-      trickshotStars: {},
-      selectedSkin: 'cyber',
-      unlockedSkins: ['cyber'],
-      upgrades: { power: 0, focus: 0, crit: 0, quiver: 0 },
+      coins: 150, bestScore: 0, bestStage: 1, campaignStars: {},
+      trickshotUnlocked: 1, trickshotStars: {},
+      selectedSkin: 'cyber', unlockedSkins: ['cyber'],
+      upgrades: { power: 0, focus: 0, crit: 0, quiver: 0, armor: 0, magnet: 0 },
+      achievements: [], counters: { hits: 0, bounces: 0, prisms: 0, portals: 0, bosses: 0 },
+      dailyDate: '', dailyStreak: 0,
+      missionDate: '', missions: [],
       theme: 'dark'
     };
 
@@ -685,588 +596,556 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return cloneObj(DEFAULT_SAVE);
-        const parsed = JSON.parse(raw);
-        return Object.assign({}, cloneObj(DEFAULT_SAVE), parsed, {
-          upgrades: Object.assign({}, DEFAULT_SAVE.upgrades, parsed.upgrades || {}),
-          trickshotStars: Object.assign({}, parsed.trickshotStars || {})
+        const p = JSON.parse(raw);
+        return Object.assign({}, cloneObj(DEFAULT_SAVE), p, {
+          upgrades: Object.assign({}, DEFAULT_SAVE.upgrades, p.upgrades || {}),
+          counters: Object.assign({}, DEFAULT_SAVE.counters, p.counters || {}),
+          campaignStars: Object.assign({}, p.campaignStars || {}),
+          trickshotStars: Object.assign({}, p.trickshotStars || {}),
+          achievements: Array.isArray(p.achievements) ? p.achievements : [],
+          unlockedSkins: Array.isArray(p.unlockedSkins) ? p.unlockedSkins : ['cyber'],
+          missions: Array.isArray(p.missions) ? p.missions : []
         });
-      } catch (e) {
-        return cloneObj(DEFAULT_SAVE);
+      } catch (e) { return cloneObj(DEFAULT_SAVE); }
+    }
+    const save = loadSave();
+    const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+    function ensureDailyMissions() {
+      const t = todayKey();
+      if (save.missionDate !== t || save.missions.length !== 3) {
+        const shuffled = MISSION_POOL.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+        save.missionDate = t;
+        save.missions = shuffled.map(m => ({ key: m.key, label: m.label, goal: m.goal, reward: m.reward, prog: 0, claimed: false }));
+        persistSave();
       }
     }
-    function persistSave() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+    ensureDailyMissions();
+
+    function trackMission(key, amt = 1) {
+      let dirty = false;
+      save.missions.forEach(m => {
+        if (m.key === key && !m.claimed && m.prog < m.goal) {
+          m.prog = Math.min(m.goal, m.prog + amt);
+          dirty = true;
+        }
+      });
+      if (dirty) { persistSave(); syncMenuBadges(); }
     }
 
-    const save = loadSave();
-
-    const SKINS = {
-      cyber:   { id: 'cyber',   name: 'Cyber Cyan',    cost: 0,   bow: '#22d3ee', string: '#e0f2fe', trail: '#06b6d4', glow: 'rgba(34,211,238,0.65)' },
-      solar:   { id: 'solar',   name: 'Solar Gold',    cost: 180, bow: '#fbbf24', string: '#fef3c7', trail: '#f97316', glow: 'rgba(251,191,36,0.7)' },
-      emerald: { id: 'emerald', name: 'Emerald Viper', cost: 280, bow: '#34d399', string: '#d1fae5', trail: '#10b981', glow: 'rgba(52,211,153,0.7)' },
-      astral:  { id: 'astral',  name: 'Astral Violet', cost: 420, bow: '#c084fc', string: '#f3e8ff', trail: '#a855f7', glow: 'rgba(192,132,252,0.75)' }
-    };
-
-    const UPGRADE_DEFS = [
-      { key: 'power',  name: 'Bow Tension',     desc: '+10% launch power & arrow damage', max: 5, baseCost: 60 },
-      { key: 'focus',  name: 'Focus Core',      desc: '+22% slow-mo duration & recharge', max: 5, baseCost: 65 },
-      { key: 'crit',   name: 'Hawk Optics',     desc: '+25% crit bonus & longer aim arc', max: 5, baseCost: 70 },
-      { key: 'quiver', name: 'Tactical Quiver', desc: '+1 Split, Blast & Bounce ammo',    max: 4, baseCost: 85 }
-    ];
-
-    function upgradeCost(def) {
-      const lvl = save.upgrades[def.key] || 0;
-      return Math.round(def.baseCost * Math.pow(1.65, lvl));
+    function unlockAch(id) {
+      if (save.achievements.includes(id)) return;
+      const def = ACHIEVEMENTS.find(a => a.id === id);
+      if (!def) return;
+      save.achievements.push(id);
+      save.coins += 50;
+      persistSave();
+      sfx.victory();
+      $('achToastName').textContent = `${def.name} (+50 ●)`;
+      const t = $('achToast');
+      t.style.opacity = '1'; t.style.transform = 'translateY(0)';
+      setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(-16px)'; }, 2600);
     }
 
-    // ==================== PROCEDURAL WEB AUDIO ====================
+    function totalStars() {
+      const c = Object.values(save.campaignStars).reduce((a, b) => a + b, 0);
+      const t = Object.values(save.trickshotStars).reduce((a, b) => a + b, 0);
+      return c + t;
+    }
+
+    function upgradeCost(def) { return Math.round(def.baseCost * Math.pow(1.62, save.upgrades[def.key] || 0)); }
+    function getBiome(stage) {
+      if (state.mode === 'trickshot') return BIOMES[(Math.floor((stage - 1) / 4)) % BIOMES.length];
+      if (state.mode === 'endless') return BIOMES[(Math.floor(state.endlessKilled / 8)) % BIOMES.length];
+      return BIOMES.find(b => stage >= b.range[0] && stage <= b.range[1]) || BIOMES[4];
+    }
+
+    // ==================== PROCEDURAL AUDIO ====================
     class SoundEngine {
       constructor() { this.ctx = null; this.muted = false; }
       init() {
         try {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-          }
+          if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         } catch (e) {}
       }
-      tone(freq, endFreq, dur, type = 'triangle', vol = 0.14, delay = 0) {
+      tone(f0, f1, dur, type = 'triangle', vol = 0.13, delay = 0) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
+        const now = this.ctx.currentTime + delay, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f0, now);
+        if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
+        g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(vol, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.02);
       }
-      noise(dur = 0.12, vol = 0.12, cutoff = 1800) {
+      noise(dur = 0.11, vol = 0.1, cut = 1800) {
         if (this.muted || !this.ctx) return;
-        const bufSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
-        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = cutoff;
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-        src.start();
+        const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur)), buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = cut;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, this.ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+        src.connect(f); f.connect(g); g.connect(this.ctx.destination); src.start();
       }
-      shoot(power = 0.8, type = 'steel') {
-        this.init();
-        this.tone(180 + power * 180, 75, 0.13, 'triangle', 0.16);
-        this.noise(0.11, 0.10 + power * 0.06, type === 'blast' ? 850 : 2400);
-        if (type === 'split') this.tone(620, 980, 0.12, 'sine', 0.09, 0.02);
-        if (type === 'bounce') this.tone(440, 820, 0.14, 'square', 0.05, 0.01);
-        if (type === 'blast') this.tone(140, 60, 0.2, 'sawtooth', 0.1, 0.01);
+      shoot(pwr, type) {
+        this.init(); this.tone(180 + pwr * 180, 72, 0.13, 'triangle', 0.15); this.noise(0.1, 0.1, type === 'blast' ? 800 : 2400);
+        if (type === 'pierce') this.tone(1200, 380, 0.2, 'sawtooth', 0.09);
+        if (type === 'shock') this.tone(800, 1500, 0.14, 'square', 0.05);
+        if (type === 'split') this.tone(620, 980, 0.12, 'sine', 0.09);
       }
-      hit(combo = 1, crit = false) {
-        const base = Math.min(900, 320 + combo * 55);
-        this.tone(base, base * (crit ? 1.55 : 1.18), crit ? 0.18 : 0.11, 'sine', crit ? 0.18 : 0.12);
-        this.noise(0.05, 0.11, crit ? 3200 : 1400);
-        if (crit) this.tone(base * 1.5, base * 2.0, 0.22, 'triangle', 0.13, 0.04);
-      }
-      bounce() { this.tone(720, 1280, 0.09, 'triangle', 0.12); this.noise(0.04, 0.07, 4200); }
-      prism() { this.tone(880, 1760, 0.2, 'sine', 0.14); this.tone(1320, 1980, 0.18, 'triangle', 0.09, 0.04); }
-      explode() { this.tone(140, 32, 0.42, 'sawtooth', 0.22); this.noise(0.38, 0.26, 480); }
-      shieldClang() { this.tone(520, 310, 0.12, 'square', 0.07); this.tone(1100, 950, 0.09, 'sine', 0.08); }
-      hurt() { this.tone(190, 68, 0.28, 'sawtooth', 0.2); this.noise(0.18, 0.18, 600); }
-      victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, f * 1.01, 0.24, 'triangle', 0.13, i * 0.085)); }
+      hit(c, crit) { const b = Math.min(920, 320 + c * 52); this.tone(b, b * (crit ? 1.55 : 1.2), crit ? 0.18 : 0.11, 'sine', crit ? 0.17 : 0.11); this.noise(0.05, 0.1, crit ? 3200 : 1400); }
+      bounce() { this.tone(720, 1280, 0.09, 'triangle', 0.12); }
+      portal() { this.tone(360, 1080, 0.24, 'sine', 0.14); this.tone(540, 1440, 0.18, 'triangle', 0.09, 0.04); }
+      prism() { this.tone(880, 1760, 0.2, 'sine', 0.13); this.tone(1320, 1980, 0.16, 'triangle', 0.08, 0.04); }
+      shock() { this.tone(920, 220, 0.14, 'square', 0.07); this.noise(0.12, 0.14, 3800); }
+      glass() { this.noise(0.14, 0.18, 5200); this.tone(1600, 780, 0.12, 'sine', 0.1); }
+      explode() { this.tone(140, 32, 0.42, 'sawtooth', 0.21); this.noise(0.36, 0.25, 480); }
+      shield() { this.tone(420, 960, 0.2, 'sine', 0.14); }
+      shieldClang() { this.tone(520, 310, 0.12, 'square', 0.07); }
+      hurt() { this.tone(190, 68, 0.28, 'sawtooth', 0.2); }
+      victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, f * 1.01, 0.24, 'triangle', 0.12, i * 0.08)); }
       focusStart() { this.tone(240, 68, 0.28, 'sine', 0.14); }
     }
     const sfx = new SoundEngine();
 
     // ==================== DOM REFS ====================
     const $ = (id) => document.getElementById(id);
-    const canvas = $('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const focusOverlay = $('focusOverlay');
-    const damageOverlay = $('damageOverlay');
-    const hudTop = $('hudTop');
-    const hudBottom = $('hudBottom');
-    const hpHearts = $('hpHearts');
-    const modeBadge = $('modeBadge');
-    const stageNumEl = $('stageNum');
-    const arrowsLeftPill = $('arrowsLeftPill');
-    const arrowsLeftVal = $('arrowsLeftVal');
-    const scoreVal = $('scoreVal');
-    const comboBadge = $('comboBadge');
-    const windArrow = $('windArrow');
-    const windText = $('windText');
-    const hudCoins = $('hudCoins');
-    const bossBarWrap = $('bossBarWrap');
-    const bossNameEl = $('bossName');
-    const bossHpFill = $('bossHpFill');
-    const bossHpText = $('bossHpText');
-    const focusFill = $('focusFill');
-    const focusBtn = $('focusBtn');
-    const aimHint = $('aimHint');
-    const bannerToast = $('bannerToast');
-    const bannerTitle = $('bannerTitle');
-    const bannerSub = $('bannerSub');
-    const menuOverlay = $('menuOverlay');
-    const menuCoins = $('menuCoins');
-    const menuBest = $('menuBest');
-    const armoryOverlay = $('armoryOverlay');
-    const armoryCoins = $('armoryCoins');
-    const upgradesList = $('upgradesList');
-    const skinsGrid = $('skinsGrid');
-    const modalOverlay = $('modalOverlay');
-    const modalBadge = $('modalBadge');
-    const modalTitle = $('modalTitle');
-    const modalSub = $('modalSub');
-    const modalStars = $('modalStars');
-    const modalStats = $('modalStats');
-    const modalActions = $('modalActions');
-    const muteBtn = $('muteBtn');
-    const soundOnIcon = $('soundOnIcon');
-    const soundOffIcon = $('soundOffIcon');
-    const pauseBtn = $('pauseBtn');
+    const canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
+    const hpHearts = $('hpHearts'), modeBadge = $('modeBadge'), stageNumEl = $('stageNum');
+    const arrowsLeftPill = $('arrowsLeftPill'), arrowsLeftVal = $('arrowsLeftVal');
+    const scoreVal = $('scoreVal'), comboBadge = $('comboBadge'), feverTag = $('feverTag');
+    const windArrow = $('windArrow'), windText = $('windText'), hudCoins = $('hudCoins');
+    const bossBarWrap = $('bossBarWrap'), bossNameEl = $('bossName'), bossHpFill = $('bossHpFill'), bossHpText = $('bossHpText');
+    const focusFill = $('focusFill'), focusBtn = $('focusBtn'), shieldBtn = $('shieldBtn'), shieldCd = $('shieldCd');
+    const focusOverlay = $('focusOverlay'), damageOverlay = $('damageOverlay'), feverOverlay = $('feverOverlay');
+    const hudTop = $('hudTop'), hudBottom = $('hudBottom'), aimHint = $('aimHint');
+    const bannerToast = $('bannerToast'), bannerTitle = $('bannerTitle'), bannerSub = $('bannerSub');
+    const menuOverlay = $('menuOverlay'), levelsOverlay = $('levelsOverlay'), missionsOverlay = $('missionsOverlay');
+    const trophiesOverlay = $('trophiesOverlay'), armoryOverlay = $('armoryOverlay'), modalOverlay = $('modalOverlay');
 
     // ==================== THEME ====================
     let isLight = save.theme === 'light';
-    function applyTheme() {
-      document.documentElement.classList.toggle('light', isLight);
-    }
-    function toggleTheme() {
-      isLight = !isLight;
-      save.theme = isLight ? 'light' : 'dark';
-      persistSave();
-      applyTheme();
-    }
+    const applyTheme = () => document.documentElement.classList.toggle('light', isLight);
+    const toggleTheme = () => { isLight = !isLight; save.theme = isLight ? 'light' : 'dark'; persistSave(); applyTheme(); };
     applyTheme();
     $('themeBtn').addEventListener('click', toggleTheme);
     $('menuThemeBtn').addEventListener('click', toggleTheme);
 
-    // ==================== VIEWPORT & WORLD ====================
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-    let DPR = Math.min(2, window.devicePixelRatio || 1);
+    // ==================== VIEWPORT & STATE ====================
+    let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(2, window.devicePixelRatio || 1);
+    const archer = { x: 84, y: 360, angle: -0.25, draw: 0, recoil: 0, capePhase: 0, shieldActive: 0, shieldCooldown: 0 };
+    const groundY = () => H * (W < H ? 0.80 : 0.84);
+    const unit = () => Math.max(0.68, Math.min(1.22, Math.min(W / 860, H / 540) * 1.15));
 
-    const archer = { x: 84, y: 360, angle: -0.25, draw: 0, recoil: 0, capePhase: 0 };
-
-    function groundY() { return H * (W < H ? 0.80 : 0.84); }
-    function unit() {
-      const base = Math.min(W / 860, H / 540) * 1.15;
-      return Math.max(0.68, Math.min(1.22, base));
-    }
-
-    function resize() {
-      W = Math.max(320, window.innerWidth);
-      H = Math.max(420, window.innerHeight);
-      DPR = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.floor(W * DPR);
-      canvas.height = Math.floor(H * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      archer.x = Math.max(50, Math.min(130, W * (W < H ? 0.14 : 0.12)));
-      archer.y = groundY() - 52 * unit();
-    }
-
-    // ==================== GAME STATE ====================
     const state = {
-      screen: 'menu',
-      mode: 'campaign',
-      stage: 1,
-      score: 0,
-      runCoins: 0,
-      hp: 4,
-      maxHp: 4,
-      combo: 0,
-      maxCombo: 0,
-      shotsFired: 0,
-      shotsHit: 0,
-      arrowsLeft: 99,
-      arrowsLeftMax: 99,
-      selectedArrow: 'steel',
-      ammo: { steel: Infinity, split: 3, blast: 2, bounce: 3 },
-      wind: 0,
-      targetWind: 0,
-      focusEnergy: 100,
-      focusMax: 100,
-      focusActive: false,
-      timeScale: 1,
-      hitStop: 0,
-      shake: 0,
-      time: 0,
-      spawnTimer: 0,
-      endlessKilled: 0,
-      hasShotOnce: false,
-      stageEnding: false,
-      stageEndTimer: 0
+      screen: 'menu', mode: 'campaign', stage: 1, score: 0, runCoins: 0,
+      hp: 4, maxHp: 4, combo: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0,
+      arrowsLeft: 99, arrowsLeftMax: 99, selectedArrow: 'steel',
+      ammo: { steel: Infinity, split: 3, blast: 2, bounce: 3, pierce: 2, shock: 2 },
+      wind: 0, focusEnergy: 100, focusMax: 100, focusActive: false,
+      timeScale: 1, hitStop: 0, shake: 0, time: 0, spawnTimer: 0, goldenTimer: 11,
+      endlessKilled: 0, hasShotOnce: false, stageEnding: false, stageEndTimer: 0, fever: false
     };
-
     const drag = { active: false, pointerId: null, startX: 0, startY: 0, currX: 0, currY: 0 };
 
     let arrows = [], enemyArrows = [], targets = [], walls = [], prisms = [], tunnels = [],
-        barrels = [], crystals = [], particles = [], floatTexts = [], shockwaves = [],
-        stars = [], windMotes = [], stuckArrows = [];
+        portals = [], gravWells = [], barrels = [], crystals = [], lightningArcs = [],
+        particles = [], floatTexts = [], shockwaves = [], ambientMotes = [], windMotes = [], stuckArrows = [];
 
     function initAmbient() {
-      stars = Array.from({ length: 50 }, () => ({
-        x: Math.random(), y: Math.random() * 0.65, r: 0.7 + Math.random() * 1.8,
-        p: Math.random() * Math.PI * 2, s: 0.5 + Math.random() * 1.5
-      }));
-      windMotes = Array.from({ length: 28 }, () => ({
+      ambientMotes = Array.from({ length: 48 }, () => ({
         x: Math.random() * W, y: Math.random() * groundY(),
-        len: 14 + Math.random() * 26, alpha: 0.1 + Math.random() * 0.25,
-        speed: 0.6 + Math.random() * 1.2
+        r: 0.8 + Math.random() * 2.2, p: Math.random() * Math.PI * 2, s: 0.5 + Math.random() * 1.6
+      }));
+      windMotes = Array.from({ length: 24 }, () => ({
+        x: Math.random() * W, y: Math.random() * groundY(),
+        len: 14 + Math.random() * 26, alpha: 0.1 + Math.random() * 0.24, speed: 0.6 + Math.random() * 1.2
       }));
     }
 
-    function currentSkin() { return SKINS[save.selectedSkin] || SKINS.cyber; }
-    function getGravity() { return Math.max(460, H * 0.86); }
-    function getMaxLaunchSpeed() {
-      const powerBonus = 1 + (save.upgrades.power || 0) * 0.10;
-      return Math.sqrt(Math.max(420, W) * getGravity() * 1.32) * powerBonus;
+    function resize() {
+      W = Math.max(320, window.innerWidth); H = Math.max(420, window.innerHeight);
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      archer.x = Math.max(48, Math.min(126, W * (W < H ? 0.13 : 0.11)));
+      archer.y = groundY() - 52 * unit();
     }
+
+    const currentSkin = () => SKINS[save.selectedSkin] || SKINS.cyber;
+    const getGravity = () => Math.max(460, H * 0.86);
+    const getMaxLaunchSpeed = () => Math.sqrt(Math.max(420, W) * getGravity() * 1.34) * (1 + (save.upgrades.power || 0) * 0.10);
+    const coinMultiplier = () => (1 + (save.upgrades.magnet || 0) * 0.20) * (state.fever ? 2 : 1);
 
     // ==================== BANNER & HUD ====================
     let bannerTimer = null;
-    function showBanner(title, sub = '', ms = 1750) {
-      bannerTitle.textContent = title;
-      bannerSub.textContent = sub;
-      bannerToast.style.opacity = '1';
-      bannerToast.style.transform = 'translate(-50%, 0px)';
+    function showBanner(title, sub = '', ms = 1800) {
+      bannerTitle.textContent = title; bannerSub.textContent = sub;
+      bannerToast.style.opacity = '1'; bannerToast.style.transform = 'translate(-50%, 0)';
       clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => {
-        bannerToast.style.opacity = '0';
-        bannerToast.style.transform = 'translate(-50%, -8px)';
-      }, ms);
+      bannerTimer = setTimeout(() => { bannerToast.style.opacity = '0'; bannerToast.style.transform = 'translate(-50%, -8px)'; }, ms);
+    }
+
+    function syncMenuBadges() {
+      $('menuCoins').textContent = String(save.coins);
+      $('menuBest').textContent = save.bestScore.toLocaleString();
+      $('menuTotalStars').textContent = String(totalStars());
+      $('armoryCoins').textContent = String(save.coins);
+
+      const claimable = save.missions.filter(m => !m.claimed && m.prog >= m.goal).length;
+      const dot = $('missionDot');
+      if (claimable > 0) { dot.textContent = String(claimable); dot.classList.remove('hidden'); }
+      else dot.classList.add('hidden');
+
+      const giftBtn = $('dailyGiftBtn');
+      if (save.dailyDate !== todayKey()) {
+        const nextStreak = (save.dailyStreak % 7) + 1;
+        $('dailyGiftAmt').textContent = String(75 + nextStreak * 25);
+        $('dailyStreak').textContent = String(nextStreak);
+        giftBtn.classList.remove('hidden');
+      } else {
+        giftBtn.classList.add('hidden');
+      }
     }
 
     function syncHUD() {
-      let heartsHTML = '';
-      for (let i = 0; i < state.maxHp; i++) {
-        const filled = i < state.hp;
-        heartsHTML += `<span style="color:${filled ? '#ef4444' : 'var(--border)'};font-size:15px;">${filled ? '♥' : '♡'}</span>`;
-      }
-      hpHearts.innerHTML = heartsHTML;
+      let h = '';
+      for (let i = 0; i < state.maxHp; i++) h += `<span style="color:${i < state.hp ? '#ef4444' : 'var(--border)'};font-size:14px;">${i < state.hp ? '♥' : '♡'}</span>`;
+      hpHearts.innerHTML = h;
 
       modeBadge.textContent = state.mode === 'trickshot' ? 'PUZZLE' : (state.mode === 'endless' ? 'ENDLESS' : 'STAGE');
       stageNumEl.textContent = state.mode === 'endless' ? `W${Math.floor(state.endlessKilled / 6) + 1}` : String(state.stage);
       scoreVal.textContent = state.score.toLocaleString();
       hudCoins.textContent = String(save.coins + state.runCoins);
-      menuCoins.textContent = String(save.coins);
-      menuBest.textContent = save.bestScore.toLocaleString();
-      armoryCoins.textContent = String(save.coins);
 
-      if (state.combo >= 2) {
-        comboBadge.textContent = `×${state.combo}`;
-        comboBadge.classList.remove('hidden');
-      } else {
-        comboBadge.classList.add('hidden');
-      }
+      if (state.combo >= 2) { comboBadge.textContent = `×${state.combo}`; comboBadge.classList.remove('hidden'); }
+      else comboBadge.classList.add('hidden');
 
-      if (state.mode === 'trickshot') {
-        arrowsLeftPill.classList.remove('hidden');
-        arrowsLeftVal.textContent = String(state.arrowsLeft);
-      } else {
-        arrowsLeftPill.classList.add('hidden');
-      }
+      state.fever = state.combo >= 5;
+      feverTag.classList.toggle('hidden', !state.fever);
+      feverOverlay.style.opacity = state.fever ? '1' : '0';
 
-      const windMag = Math.abs(state.wind) / 38;
-      windText.textContent = windMag.toFixed(1);
+      if (state.mode === 'trickshot') { arrowsLeftPill.classList.remove('hidden'); arrowsLeftVal.textContent = String(state.arrowsLeft); }
+      else arrowsLeftPill.classList.add('hidden');
+
+      const wm = Math.abs(state.wind) / 38;
+      windText.textContent = wm.toFixed(1);
       windArrow.style.transform = state.wind >= 0 ? 'rotate(0deg)' : 'rotate(180deg)';
-      windArrow.style.opacity = windMag < 0.15 ? '0.35' : '1';
-      windArrow.style.color = windMag > 4.5 ? '#f59e0b' : 'var(--fg)';
+      windArrow.style.opacity = wm < 0.15 ? '0.35' : '1';
+      windArrow.style.color = wm > 4.5 ? '#f59e0b' : 'var(--fg)';
 
       document.querySelectorAll('.arrow-btn').forEach(btn => {
-        const type = btn.dataset.arrow;
-        const ammo = state.ammo[type];
-        const ammoSpan = btn.querySelector(`[data-ammo="${type}"]`);
-        ammoSpan.textContent = ammo === Infinity ? '∞' : String(ammo);
-        const active = state.selectedArrow === type;
-        const empty = ammo <= 0 && ammo !== Infinity;
+        const type = btn.dataset.arrow, ammo = state.ammo[type];
+        btn.querySelector(`[data-ammo="${type}"]`).textContent = ammo === Infinity ? '∞' : String(ammo);
+        const active = state.selectedArrow === type, empty = ammo <= 0 && ammo !== Infinity;
         btn.style.background = active ? 'var(--primary)' : 'transparent';
         btn.style.color = active ? 'var(--primary-fg)' : 'var(--fg)';
-        btn.style.opacity = empty && !active ? '0.42' : '1';
+        btn.style.opacity = empty && !active ? '0.4' : '1';
         btn.style.boxShadow = active ? '0 0 14px rgba(56,189,248,0.45)' : 'none';
       });
-
-      focusFill.style.width = `${Math.max(0, Math.min(100, (state.focusEnergy / state.focusMax) * 100))}%`;
 
       const boss = targets.find(t => t.kind === 'boss' && !t.dead);
       if (boss) {
         bossBarWrap.classList.remove('hidden');
-        const hpPct = Math.max(0, Math.round((boss.hp / boss.maxHp) * 100));
-        bossHpFill.style.width = `${hpPct}%`;
-        bossHpText.textContent = `${hpPct}%`;
-        bossNameEl.textContent = boss.name || 'IRON CITADEL';
-      } else {
-        bossBarWrap.classList.add('hidden');
-      }
+        const pct = Math.max(0, Math.round((boss.hp / boss.maxHp) * 100));
+        bossHpFill.style.width = `${pct}%`; bossHpText.textContent = `${pct}%`;
+        bossNameEl.textContent = (boss.enraged ? '⚡ ' : '') + (boss.name || 'BOSS');
+      } else bossBarWrap.classList.add('hidden');
 
-      if (!state.hasShotOnce && state.screen === 'playing') aimHint.classList.remove('hidden');
-      else aimHint.classList.add('hidden');
+      shieldCd.textContent = archer.shieldCooldown > 0 ? `${Math.ceil(archer.shieldCooldown)}s` : 'RDY';
+      shieldBtn.style.opacity = archer.shieldCooldown > 0 ? '0.55' : '1';
+      aimHint.classList.toggle('hidden', state.hasShotOnce || state.screen !== 'playing');
+      syncMenuBadges();
     }
 
-    // ==================== ENTITIES & LEVELS ====================
+    // ==================== ENTITY HELPERS ====================
     function clearEntities() {
       arrows = []; enemyArrows = []; targets = []; walls = []; prisms = []; tunnels = [];
-      barrels = []; crystals = []; stuckArrows = []; shockwaves = [];
-      state.stageEnding = false;
-      state.stageEndTimer = 0;
+      portals = []; gravWells = []; barrels = []; crystals = []; lightningArcs = [];
+      stuckArrows = []; shockwaves = []; state.stageEnding = false; state.stageEndTimer = 0;
     }
 
     function addTarget(opts) {
       const u = unit();
       targets.push({
         id: Math.random().toString(36).slice(2),
-        x: opts.x, y: opts.y, baseX: opts.x, baseY: opts.y,
-        r: (opts.r || 26) * u,
-        kind: opts.kind || 'bullseye',
-        hp: opts.hp || 1, maxHp: opts.hp || 1,
+        x: opts.x, y: opts.y, baseX: opts.x, baseY: opts.y, r: (opts.r || 25) * u,
+        kind: opts.kind || 'bullseye', hp: opts.hp || 1, maxHp: opts.hp || 1,
         moveAmpX: opts.moveAmpX || 0, moveAmpY: opts.moveAmpY || 0,
         moveSpd: opts.moveSpd || 1.5, phase: opts.phase || Math.random() * Math.PI * 2,
         shieldAngle: opts.shieldAngle !== undefined ? opts.shieldAngle : Math.PI,
         shieldArc: opts.shieldArc || 0, shieldSpin: opts.shieldSpin || 0,
-        shootInterval: opts.shootInterval || 0,
-        shootTimer: opts.shootTimer || (1.8 + Math.random() * 1.8),
-        telegraph: 0, hitFlash: 0, dead: false,
+        shootInterval: opts.shootInterval || 0, shootTimer: opts.shootTimer || (1.8 + Math.random() * 1.6),
+        telegraph: 0, hitFlash: 0, stunTimer: 0, dead: false, enraged: false,
         name: opts.name || '', points: opts.points || 150
       });
     }
-    function addWall(x1, y1, x2, y2, reflective = true) { walls.push({ x1, y1, x2, y2, reflective }); }
-    function addPrism(x, y, r = 24) { prisms.push({ x, y, r: r * unit(), angle: 0, cooldown: 0, pulse: 0 }); }
-    function addTunnel(x, y, w, h, fx, fy) { tunnels.push({ x, y, w, h, fx, fy }); }
-    function addBarrel(x, y) { barrels.push({ x, y, r: 22 * unit(), dead: false }); }
-    function addCrystal(x, y, kind = 'focus') { crystals.push({ x, y, r: 17 * unit(), kind, phase: Math.random() * Math.PI * 2, dead: false }); }
+    const addWall = (x1, y1, x2, y2, kind = 'reflect') => walls.push({ x1, y1, x2, y2, kind, broken: false }); // 'reflect' | 'solid' | 'glass'
+    const addPrism = (x, y, r = 23) => prisms.push({ x, y, r: r * unit(), angle: 0, cooldown: 0, pulse: 0 });
+    const addTunnel = (x, y, w, h, fx, fy) => tunnels.push({ x, y, w, h, fx, fy });
+    const addGravWell = (x, y, r = 74, strength = 680) => gravWells.push({ x, y, r: r * unit(), strength, phase: Math.random() * 6 });
+    const addPortalPair = (ax, ay, bx, by, angB = 0) => portals.push({ ax, ay, bx, by, angB, r: 28 * unit(), phase: 0 });
+    const addBarrel = (x, y) => barrels.push({ x, y, r: 21 * unit(), dead: false });
+    const addCrystal = (x, y, kind = 'focus') => crystals.push({ x, y, r: 16 * unit(), kind, phase: Math.random() * 6, dead: false });
 
-    function refillAmmoForStage() {
+    function spawnGoldenDrone() {
+      const gy = groundY();
+      targets.push({
+        id: 'gold_' + Math.random(), x: -20, y: gy * (0.18 + Math.random() * 0.25),
+        baseX: W * 0.5, baseY: gy * 0.24, r: 20 * unit(), kind: 'golden',
+        hp: 1, maxHp: 1, moveAmpX: 0, moveAmpY: 0, moveSpd: 0, phase: 0,
+        vx: W * 0.14, shieldArc: 0, shootInterval: 0, telegraph: 0, hitFlash: 0, stunTimer: 0, dead: false, points: 500
+      });
+    }
+
+    function refillAmmo() {
       const q = save.upgrades.quiver || 0;
-      state.ammo = { steel: Infinity, split: 3 + q, blast: 2 + q, bounce: 3 + q };
+      state.ammo = { steel: Infinity, split: 3 + q, blast: 2 + q, bounce: 3 + q, pierce: 2 + q, shock: 2 + q };
       if (state.ammo[state.selectedArrow] <= 0) state.selectedArrow = 'steel';
     }
 
+    // ==================== 30 CAMPAIGN STAGES ====================
     function setupCampaignStage(stage) {
-      clearEntities();
-      refillAmmoForStage();
-      const gy = groundY();
-      const isBoss = stage % 3 === 0;
-      state.targetWind = stage === 1 ? 0 : (Math.random() * 2 - 1) * Math.min(230, 55 + stage * 22);
-      state.wind = state.targetWind;
+      clearEntities(); refillAmmo();
+      const gy = groundY(), biome = getBiome(stage), isBoss = stage % 5 === 0;
+      state.wind = stage === 1 ? 0 : (Math.random() * 2 - 1) * Math.min(240, 38 + stage * 8);
+      state.goldenTimer = 10 + Math.random() * 7;
 
       if (isBoss) {
-        const tier = Math.floor(stage / 3);
-        const bossHp = 8 + tier * 4;
+        const tier = stage / 5;
+        const bossHp = 8 + tier * 5;
         addTarget({
-          x: W * 0.78, y: gy - H * 0.34, r: 48, kind: 'boss',
-          hp: bossHp, maxHp: bossHp, moveAmpY: H * 0.13, moveSpd: 0.9 + tier * 0.15,
-          shieldArc: 1.55, shieldAngle: Math.PI, shieldSpin: 0.55 + tier * 0.15,
-          shootInterval: Math.max(1.5, 2.7 - tier * 0.25),
-          name: tier === 1 ? 'IRON CITADEL' : (tier === 2 ? 'SOLAR WARDEN' : 'VORTEX TITAN'),
-          points: 1200 * tier
+          x: W * 0.78, y: gy - H * 0.35, r: 46 + tier * 1.5, kind: 'boss',
+          hp: bossHp, maxHp: bossHp, moveAmpY: H * 0.14, moveSpd: 0.9 + tier * 0.16,
+          shieldArc: Math.min(2.1, 1.35 + tier * 0.14), shieldAngle: Math.PI,
+          shieldSpin: 0.52 + tier * 0.16, shootInterval: Math.max(1.35, 2.7 - tier * 0.24),
+          name: BOSS_NAMES[stage] || 'VORTEX TITAN', points: 1000 * tier
         });
-        addPrism(W * 0.46, gy - H * 0.38, 22);
-        addBarrel(W * 0.64, gy - 22 * unit());
-        addWall(W * 0.55, gy * 0.14, W * 0.88, gy * 0.14, true);
-        addCrystal(W * 0.39, gy - H * 0.60, 'heal');
-        addCrystal(W * 0.62, gy - H * 0.56, 'focus');
-        showBanner(`BOSS • STAGE ${stage}`, 'Break rotating shield or ricochet behind!', 2200);
+        addWall(W * 0.54, gy * 0.13, W * 0.90, gy * 0.13, 'reflect');
+        addBarrel(W * 0.65, gy - 21 * unit());
+        addPrism(W * 0.45, gy - H * 0.38, 22);
+        if (tier >= 2) addPortalPair(W * 0.42, gy * 0.20, W * 0.88, gy * 0.68, -2.5);
+        if (tier >= 3) addGravWell(W * 0.58, gy * 0.42, 68, 520);
+        if (tier >= 4) addTarget({ x: W * 0.63, y: gy * 0.26, r: 22, kind: 'turret', hp: 2, shootInterval: 3.1, points: 300 });
+        addCrystal(W * 0.36, gy - H * 0.60, 'heal');
+        addCrystal(W * 0.60, gy - H * 0.58, 'focus');
+        showBanner(`BOSS • ${BOSS_NAMES[stage] || 'TITAN'}`, `${biome.name} — Stage ${stage}`, 2300);
         return;
       }
 
-      const count = Math.min(7, 3 + stage);
+      // Deterministic variety per stage (1..30)
+      const seed = stage * 9301 + 49297;
+      const rnd = (i) => Math.abs(Math.sin(seed + i * 12.9898) * 43758.5453) % 1;
+      const count = Math.min(8, 3 + Math.floor(stage * 0.42));
+
       for (let i = 0; i < count; i++) {
-        const laneX = W * (0.44 + (i / Math.max(1, count - 1)) * 0.45);
-        const laneY = gy - H * (0.18 + ((i * 37) % 48) / 100);
-        const roll = Math.random();
-        if (stage >= 2 && roll < 0.28) {
-          addTarget({
-            x: laneX, y: Math.min(gy - 58, laneY), r: 25, kind: 'turret',
-            hp: stage >= 4 ? 2 : 1, shieldArc: stage >= 3 ? 1.2 : 0, shieldAngle: Math.PI,
-            shootInterval: Math.max(2.6, 4.4 - stage * 0.2), points: 260
-          });
-        } else if (roll < 0.66 || stage >= 2) {
-          addTarget({
-            x: laneX, y: Math.min(gy - 54, laneY), r: 26, kind: 'drone',
-            hp: stage >= 5 && i % 3 === 0 ? 2 : 1, moveAmpY: 32 + Math.random() * 52,
-            moveSpd: 1.2 + Math.random() * 1.1 + stage * 0.08, points: 200
-          });
+        const lx = W * (0.43 + (i / Math.max(1, count - 1)) * 0.46);
+        const ly = Math.min(gy - 54, gy - H * (0.16 + rnd(i + 1) * 0.52));
+        const r = rnd(i + 10);
+        const extraHp = stage >= 12 && r < 0.38 ? 2 : (stage >= 22 && r < 0.55 ? 3 : 1);
+        if (stage >= 3 && r < 0.28) {
+          addTarget({ x: lx, y: ly, r: 24, kind: 'turret', hp: extraHp, shieldArc: stage >= 6 ? 1.25 : 0, shootInterval: Math.max(2.1, 4.4 - stage * 0.08), points: 260 });
+        } else if (stage >= 2 || r < 0.65) {
+          addTarget({ x: lx, y: ly, r: 25, kind: 'drone', hp: extraHp, moveAmpY: 28 + rnd(i + 3) * 52, moveAmpX: stage >= 14 && i % 2 === 0 ? 22 : 0, moveSpd: 1.15 + rnd(i + 7) * 1.1 + stage * 0.04, points: 200 });
         } else {
-          addTarget({ x: laneX, y: Math.min(gy - 54, laneY), r: 28, kind: 'bullseye', hp: 1, points: 150 });
+          addTarget({ x: lx, y: ly, r: 27, kind: 'bullseye', hp: 1, points: 150 });
         }
       }
-      addBarrel(W * (0.58 + Math.random() * 0.2), gy - 22 * unit());
-      if (stage >= 2) addPrism(W * (0.37 + Math.random() * 0.14), gy - H * (0.32 + Math.random() * 0.22), 22);
-      if (stage >= 2 && Math.random() < 0.65) {
-        const wx = W * 0.50;
-        addWall(wx, gy - H * 0.34, wx, gy, stage >= 3);
-      }
-      if (stage >= 4) addTunnel(W * 0.34, gy - H * 0.66, W * 0.12, H * 0.40, 0, -240);
-      addCrystal(W * (0.38 + Math.random() * 0.35), gy - H * (0.50 + Math.random() * 0.16), Math.random() < 0.35 ? 'heal' : 'focus');
-      showBanner(`STAGE ${stage}`, stage === 1 ? 'Hit glowing bullseyes & explosive barrels!' : 'Watch wind shifts & enemy turrets', 1800);
+
+      addBarrel(W * (0.56 + rnd(40) * 0.24), gy - 21 * unit());
+      if (stage >= 2 && rnd(41) < 0.8) addPrism(W * (0.37 + rnd(42) * 0.14), gy - H * (0.30 + rnd(43) * 0.24), 22);
+      if (stage >= 4 && rnd(44) < 0.72) addWall(W * 0.49, gy - H * 0.36, W * 0.49, gy, stage >= 8 ? 'glass' : 'solid');
+      if (stage >= 7) addWall(W * 0.56, gy * 0.14, W * 0.86, gy * 0.14, 'reflect');
+      if (stage >= 8 && rnd(45) < 0.6) addTunnel(W * 0.33, gy * 0.26, W * 0.11, gy * 0.54, 40, -340);
+      if (stage >= 13 && rnd(46) < 0.65) addPortalPair(W * 0.40, gy * 0.24, W * 0.88, gy * 0.68, -2.55);
+      if (stage >= 17 && rnd(47) < 0.65) addGravWell(W * (0.55 + rnd(48) * 0.16), gy * 0.44, 72, 620);
+      addCrystal(W * (0.38 + rnd(49) * 0.35), gy * (0.25 + rnd(50) * 0.30), rnd(51) < 0.38 ? 'heal' : 'focus');
+
+      showBanner(`${biome.name} • STAGE ${stage}`, stage === 1 ? 'Drag back & shoot glowing bullseyes!' : (stage === 13 ? 'New: Warp Portals!' : (stage === 17 ? 'New: Gravity Wells!' : 'Aim for combos & Fever ×2!')), 1950);
     }
 
+    // ==================== 20 TRICKSHOT PUZZLES ====================
     function setupTrickshotLevel(lvl) {
       clearEntities();
-      const gy = groundY();
-      const q = save.upgrades.quiver || 0;
-      state.targetWind = 0; state.wind = 0;
-      state.ammo = { steel: Infinity, split: 2 + q, blast: 2 + q, bounce: 5 + q };
+      const gy = groundY(), q = save.upgrades.quiver || 0;
+      state.wind = 0;
+      state.ammo = { steel: Infinity, split: 3 + q, blast: 2 + q, bounce: 5 + q, pierce: 2 + q, shock: 2 + q };
+      const idx = ((lvl - 1) % 12) + 1;
 
-      const idx = ((lvl - 1) % 6) + 1;
       if (idx === 1) {
         state.arrowsLeft = 5; state.selectedArrow = 'bounce';
-        addWall(W * 0.50, gy * 0.14, W * 0.85, gy * 0.14, true);
-        addWall(W * 0.55, gy * 0.38, W * 0.55, gy, false);
-        addTarget({ x: W * 0.78, y: gy - H * 0.22, r: 30, kind: 'bullseye', points: 400 });
-        addTarget({ x: W * 0.69, y: gy - H * 0.40, r: 26, kind: 'drone', moveAmpY: 22, moveSpd: 1.4, points: 350 });
-        showBanner(`PUZZLE ${lvl}: FIRST BANK`, 'Bounce off the golden steel ceiling!', 2400);
+        addWall(W * 0.48, gy * 0.14, W * 0.86, gy * 0.14, 'reflect');
+        addWall(W * 0.54, gy * 0.38, W * 0.54, gy, 'solid');
+        addTarget({ x: W * 0.78, y: gy - H * 0.20, r: 29, points: 400 });
+        addTarget({ x: W * 0.68, y: gy - H * 0.40, r: 25, kind: 'drone', moveAmpY: 20, points: 350 });
+        showBanner(`PUZZLE ${lvl}: FIRST BANK`, 'Ricochet Bounce off golden steel ceiling!', 2400);
       } else if (idx === 2) {
         state.arrowsLeft = 4; state.selectedArrow = 'steel';
         addPrism(W * 0.46, gy - H * 0.40, 26);
-        addTarget({ x: W * 0.80, y: gy - H * 0.60, r: 26, kind: 'bullseye', points: 350 });
-        addTarget({ x: W * 0.82, y: gy - H * 0.38, r: 26, kind: 'bullseye', points: 350 });
-        addTarget({ x: W * 0.80, y: gy - H * 0.18, r: 26, kind: 'bullseye', points: 350 });
-        showBanner(`PUZZLE ${lvl}: PRISM SPLIT`, 'Shoot the crystal prism to split into 3!', 2400);
+        addTarget({ x: W * 0.80, y: gy - H * 0.60, r: 26, points: 350 });
+        addTarget({ x: W * 0.82, y: gy - H * 0.38, r: 26, points: 350 });
+        addTarget({ x: W * 0.80, y: gy - H * 0.18, r: 26, points: 350 });
+        showBanner(`PUZZLE ${lvl}: PRISM SPLIT`, 'One arrow through the crystal hits all 3!', 2400);
       } else if (idx === 3) {
         state.arrowsLeft = 4; state.selectedArrow = 'blast';
-        addWall(W * 0.48, gy * 0.44, W * 0.48, gy, false);
-        addBarrel(W * 0.66, gy - 22 * unit());
-        addBarrel(W * 0.76, gy - 22 * unit());
-        addTarget({ x: W * 0.63, y: gy - 72 * unit(), r: 25, kind: 'turret', shieldArc: 1.5, shieldAngle: Math.PI, points: 350 });
-        addTarget({ x: W * 0.75, y: gy - 84 * unit(), r: 25, kind: 'bullseye', points: 350 });
-        addTarget({ x: W * 0.86, y: gy - 68 * unit(), r: 25, kind: 'bullseye', points: 350 });
-        showBanner(`PUZZLE ${lvl}: CHAIN BOOM`, 'Arc over the wall into the barrels!', 2400);
+        addWall(W * 0.48, gy * 0.44, W * 0.48, gy, 'solid');
+        addBarrel(W * 0.65, gy - 21 * unit()); addBarrel(W * 0.76, gy - 21 * unit());
+        addTarget({ x: W * 0.63, y: gy - 72 * unit(), r: 25, kind: 'turret', shieldArc: 1.5, points: 350 });
+        addTarget({ x: W * 0.75, y: gy - 84 * unit(), r: 25, points: 350 });
+        addTarget({ x: W * 0.86, y: gy - 66 * unit(), r: 25, points: 350 });
+        showBanner(`PUZZLE ${lvl}: CHAIN BOOM`, 'Arc over into the explosive barrels!', 2400);
       } else if (idx === 4) {
-        state.arrowsLeft = 5; state.selectedArrow = 'steel';
-        addTunnel(W * 0.34, gy * 0.25, W * 0.16, gy * 0.65, 80, -520);
-        addWall(W * 0.60, gy * 0.46, W * 0.60, gy, false);
-        addWall(W * 0.60, gy * 0.02, W * 0.60, gy * 0.20, true);
-        addTarget({ x: W * 0.80, y: gy * 0.32, r: 28, kind: 'bullseye', points: 400 });
-        addTarget({ x: W * 0.82, y: gy * 0.64, r: 26, kind: 'drone', moveAmpY: 28, moveSpd: 1.6, points: 400 });
-        addCrystal(W * 0.42, gy * 0.34, 'focus');
-        showBanner(`PUZZLE ${lvl}: UPDRAFT ALLEY`, 'Ride the wind tunnel through the gap!', 2400);
+        state.arrowsLeft = 4; state.selectedArrow = 'steel';
+        addPortalPair(W * 0.42, gy * 0.32, W * 0.88, gy * 0.24, Math.PI - 0.35);
+        addWall(W * 0.56, gy * 0.12, W * 0.56, gy, 'solid');
+        addTarget({ x: W * 0.72, y: gy * 0.46, r: 28, points: 450 });
+        addTarget({ x: W * 0.74, y: gy * 0.68, r: 26, kind: 'drone', moveAmpX: 28, points: 450 });
+        showBanner(`PUZZLE ${lvl}: PORTAL LEAP`, 'Shoot the Blue portal → warp behind wall!', 2500);
       } else if (idx === 5) {
+        state.arrowsLeft = 4; state.selectedArrow = 'pierce';
+        addWall(W * 0.48, gy * 0.14, W * 0.48, gy, 'glass');
+        addWall(W * 0.66, gy * 0.14, W * 0.66, gy, 'glass');
+        addTarget({ x: W * 0.57, y: gy * 0.46, r: 26, kind: 'turret', shieldArc: 1.6, points: 450 });
+        addTarget({ x: W * 0.75, y: gy * 0.46, r: 26, kind: 'turret', shieldArc: 1.6, points: 450 });
+        addTarget({ x: W * 0.87, y: gy * 0.46, r: 26, points: 450 });
+        showBanner(`PUZZLE ${lvl}: LASER PIERCE`, 'Line up all 3 shielded targets with Laser!', 2500);
+      } else if (idx === 6) {
+        state.arrowsLeft = 4; state.selectedArrow = 'shock';
+        addTarget({ x: W * 0.64, y: gy * 0.36, r: 25, kind: 'drone', moveAmpY: 18, points: 380 });
+        addTarget({ x: W * 0.76, y: gy * 0.54, r: 25, kind: 'turret', shieldArc: 1.2, points: 420 });
+        addTarget({ x: W * 0.84, y: gy * 0.30, r: 25, kind: 'bullseye', points: 380 });
+        addTarget({ x: W * 0.76, y: gy * 0.22, r: 24, kind: 'drone', moveAmpX: 18, points: 380 });
+        showBanner(`PUZZLE ${lvl}: STORM CHAIN`, '1 Storm arrow zaps the entire cluster!', 2500);
+      } else if (idx === 7) {
+        state.arrowsLeft = 5; state.selectedArrow = 'steel';
+        addGravWell(W * 0.56, gy * 0.40, 88, 920);
+        addWall(W * 0.56, gy * 0.54, W * 0.56, gy, 'solid');
+        addTarget({ x: W * 0.80, y: gy * 0.62, r: 28, points: 500 });
+        addTarget({ x: W * 0.78, y: gy * 0.30, r: 25, kind: 'drone', moveAmpY: 22, points: 450 });
+        showBanner(`PUZZLE ${lvl}: GRAVITY SLING`, 'Bend your arrow around the black hole!', 2500);
+      } else if (idx === 8) {
+        state.arrowsLeft = 5; state.selectedArrow = 'steel';
+        addTunnel(W * 0.34, gy * 0.25, W * 0.14, gy * 0.65, 90, -520);
+        addWall(W * 0.60, gy * 0.46, W * 0.60, gy, 'solid');
+        addWall(W * 0.60, gy * 0.02, W * 0.60, gy * 0.20, 'reflect');
+        addTarget({ x: W * 0.80, y: gy * 0.32, r: 28, points: 450 });
+        addTarget({ x: W * 0.82, y: gy * 0.64, r: 26, kind: 'drone', moveAmpY: 28, points: 450 });
+        showBanner(`PUZZLE ${lvl}: UPDRAFT ALLEY`, 'Ride the wind tunnel through the gap!', 2400);
+      } else if (idx === 9) {
         state.arrowsLeft = 5; state.selectedArrow = 'bounce';
-        addWall(W * 0.44, gy * 0.14, W * 0.90, gy * 0.14, true);
-        addWall(W * 0.90, gy * 0.14, W * 0.90, gy * 0.82, true);
-        addWall(W * 0.56, gy * 0.36, W * 0.56, gy, false);
-        addTarget({ x: W * 0.69, y: gy * 0.64, r: 26, kind: 'turret', hp: 1, shieldArc: 1.7, shieldAngle: Math.PI, points: 500 });
-        addTarget({ x: W * 0.78, y: gy * 0.40, r: 24, kind: 'drone', moveAmpX: 32, moveSpd: 1.5, points: 450 });
-        showBanner(`PUZZLE ${lvl}: DOUBLE RICOCHET`, 'Bank off the ceiling & back wall!', 2400);
+        addWall(W * 0.44, gy * 0.14, W * 0.90, gy * 0.14, 'reflect');
+        addWall(W * 0.90, gy * 0.14, W * 0.90, gy * 0.82, 'reflect');
+        addWall(W * 0.56, gy * 0.36, W * 0.56, gy, 'solid');
+        addTarget({ x: W * 0.69, y: gy * 0.64, r: 26, kind: 'turret', shieldArc: 1.7, points: 500 });
+        addTarget({ x: W * 0.78, y: gy * 0.40, r: 24, kind: 'drone', moveAmpX: 30, points: 450 });
+        showBanner(`PUZZLE ${lvl}: DOUBLE RICOCHET`, 'Bank off ceiling & back wall!', 2400);
+      } else if (idx === 10) {
+        state.arrowsLeft = 5; state.selectedArrow = 'steel';
+        addPrism(W * 0.40, gy * 0.42, 24);
+        addPrism(W * 0.62, gy * 0.30, 24);
+        addBarrel(W * 0.80, gy - 21 * unit());
+        addTarget({ x: W * 0.80, y: gy * 0.22, r: 24, points: 400 });
+        addTarget({ x: W * 0.82, y: gy * 0.44, r: 24, points: 400 });
+        addTarget({ x: W * 0.76, y: gy * 0.68, r: 24, points: 400 });
+        showBanner(`PUZZLE ${lvl}: TWIN PRISMS`, 'Chain crystal splits for chaos!', 2400);
+      } else if (idx === 11) {
+        state.arrowsLeft = 5; state.selectedArrow = 'bounce';
+        addPortalPair(W * 0.44, gy * 0.62, W * 0.86, gy * 0.20, 2.55);
+        addGravWell(W * 0.66, gy * 0.48, 72, 650);
+        addWall(W * 0.52, gy * 0.16, W * 0.52, gy * 0.78, 'glass');
+        addBarrel(W * 0.72, gy - 21 * unit());
+        addTarget({ x: W * 0.65, y: gy * 0.26, r: 25, kind: 'turret', shieldArc: 1.5, points: 480 });
+        addTarget({ x: W * 0.78, y: gy * 0.54, r: 24, kind: 'drone', moveAmpY: 28, points: 480 });
+        showBanner(`PUZZLE ${lvl}: VORTEX MAZE`, 'Portal + Gravity + Glass Barrier!', 2500);
       } else {
-        state.arrowsLeft = 5; state.selectedArrow = 'bounce';
-        addTunnel(W * 0.28, gy * 0.30, W * 0.11, gy * 0.58, 120, -340);
-        addPrism(W * 0.50, gy * 0.30, 24);
-        addWall(W * 0.46, gy * 0.55, W * 0.46, gy, false);
-        addWall(W * 0.68, gy * 0.10, W * 0.92, gy * 0.30, true);
-        addBarrel(W * 0.78, gy - 22 * unit());
-        addTarget({ x: W * 0.76, y: gy * 0.52, r: 25, kind: 'turret', shieldArc: 1.4, shieldAngle: Math.PI, points: 450 });
-        addTarget({ x: W * 0.86, y: gy * 0.34, r: 24, kind: 'drone', moveAmpY: 32, moveSpd: 1.8, points: 450 });
-        addTarget({ x: W * 0.64, y: gy - 72 * unit(), r: 24, kind: 'bullseye', points: 400 });
-        showBanner(`PUZZLE ${lvl}: GRAND VORTEX`, 'Wind + Prism + Angled Mirror + Boom!', 2600);
+        state.arrowsLeft = 5; state.selectedArrow = 'pierce';
+        addTunnel(W * 0.28, gy * 0.30, W * 0.11, gy * 0.56, 110, -340);
+        addPrism(W * 0.48, gy * 0.30, 24);
+        addPortalPair(W * 0.60, gy * 0.68, W * 0.88, gy * 0.26, 2.8);
+        addWall(W * 0.46, gy * 0.55, W * 0.46, gy, 'solid');
+        addWall(W * 0.68, gy * 0.10, W * 0.92, gy * 0.28, 'reflect');
+        addBarrel(W * 0.78, gy - 21 * unit());
+        addTarget({ x: W * 0.76, y: gy * 0.52, r: 25, kind: 'turret', hp: lvl > 12 ? 2 : 1, shieldArc: 1.4, points: 520 });
+        addTarget({ x: W * 0.86, y: gy * 0.34, r: 24, kind: 'drone', moveAmpY: 32, points: 500 });
+        addTarget({ x: W * 0.64, y: gy - 70 * unit(), r: 24, points: 450 });
+        showBanner(`PUZZLE ${lvl}: GRAND MASTER`, 'Use every physics trick in the arena!', 2600);
       }
+      if (lvl > 12) { state.arrowsLeft = Math.max(3, state.arrowsLeft - 1); }
       state.arrowsLeftMax = state.arrowsLeft;
     }
 
     function setupEndless() {
-      clearEntities();
-      refillAmmoForStage();
-      state.endlessKilled = 0; state.spawnTimer = 0.2;
-      state.targetWind = 0; state.wind = 0;
+      clearEntities(); refillAmmo();
+      state.endlessKilled = 0; state.spawnTimer = 0.2; state.wind = 0; state.goldenTimer = 9;
       spawnEndlessWave(3);
       addPrism(W * 0.45, groundY() * 0.48, 21);
-      addBarrel(W * 0.70, groundY() - 22 * unit());
-      showBanner('ENDLESS SURVIVAL', 'Chain combos & intercept enemy arrows!', 2000);
+      addBarrel(W * 0.70, groundY() - 21 * unit());
+      addPortalPair(W * 0.42, groundY() * 0.22, W * 0.88, groundY() * 0.64, -2.5);
+      showBanner('ENDLESS SURVIVAL', 'Golden drones, Fever ×2 & arrow intercepts!', 2100);
     }
 
     function spawnEndlessWave(count = 2) {
-      const gy = groundY();
-      const wave = Math.floor(state.endlessKilled / 6) + 1;
+      const gy = groundY(), wave = Math.floor(state.endlessKilled / 6) + 1;
       for (let i = 0; i < count; i++) {
-        const x = W * (0.48 + Math.random() * 0.41);
-        const y = gy * (0.22 + Math.random() * 0.56);
-        if (Math.random() < 0.32) {
-          addTarget({
-            x, y, r: 25, kind: 'turret', hp: wave >= 4 ? 2 : 1,
-            shieldArc: wave >= 2 ? 1.25 : 0, shootInterval: Math.max(2.1, 4.0 - wave * 0.2), points: 250
-          });
-        } else {
-          addTarget({
-            x, y, r: 24 + Math.random() * 5, kind: 'drone', hp: wave >= 5 && Math.random() < 0.35 ? 2 : 1,
-            moveAmpY: 32 + Math.random() * 54, moveSpd: 1.2 + Math.random() * 1.1 + wave * 0.12, points: 180
-          });
-        }
+        const x = W * (0.48 + Math.random() * 0.41), y = gy * (0.20 + Math.random() * 0.58);
+        if (Math.random() < 0.32) addTarget({ x, y, r: 24, kind: 'turret', hp: wave >= 4 ? 2 : 1, shieldArc: wave >= 2 ? 1.25 : 0, shootInterval: Math.max(1.9, 4.0 - wave * 0.2), points: 260 });
+        else addTarget({ x, y, r: 24 + Math.random() * 5, kind: 'drone', hp: wave >= 5 && Math.random() < 0.35 ? 2 : 1, moveAmpY: 32 + Math.random() * 52, moveSpd: 1.2 + Math.random() * 1.1 + wave * 0.12, points: 190 });
       }
-      if (Math.random() < 0.35 && barrels.filter(b => !b.dead).length < 2) addBarrel(W * (0.52 + Math.random() * 0.32), gy - 22 * unit());
-      if (Math.random() < 0.30 && crystals.filter(c => !c.dead).length < 2) addCrystal(W * (0.36 + Math.random() * 0.4), gy * (0.22 + Math.random() * 0.45), Math.random() < 0.32 ? 'heal' : 'focus');
+      if (Math.random() < 0.35 && barrels.filter(b => !b.dead).length < 2) addBarrel(W * (0.52 + Math.random() * 0.32), gy - 21 * unit());
+      if (Math.random() < 0.32 && crystals.filter(c => !c.dead).length < 2) addCrystal(W * (0.36 + Math.random() * 0.4), gy * (0.22 + Math.random() * 0.45), Math.random() < 0.32 ? 'heal' : 'focus');
     }
 
-    // ==================== GAME FLOW ====================
+    // ==================== FLOW ====================
     function startMode(mode, stageOverride = 1) {
       sfx.init();
       state.mode = mode; state.screen = 'playing'; state.stage = stageOverride;
-      state.score = 0; state.runCoins = 0; state.hp = 4; state.maxHp = 4;
+      state.score = 0; state.runCoins = 0;
+      state.maxHp = 4 + (save.upgrades.armor || 0); state.hp = state.maxHp;
       state.combo = 0; state.maxCombo = 0; state.shotsFired = 0; state.shotsHit = 0;
       state.focusMax = 100 * (1 + (save.upgrades.focus || 0) * 0.22);
       state.focusEnergy = state.focusMax; state.focusActive = false; state.timeScale = 1;
-      state.selectedArrow = 'steel'; state.arrowsLeft = 99; drag.active = false;
+      archer.shieldActive = 0; archer.shieldCooldown = 0;
+      state.selectedArrow = 'steel'; drag.active = false;
 
       if (mode === 'campaign') setupCampaignStage(state.stage);
       else if (mode === 'trickshot') setupTrickshotLevel(state.stage);
       else setupEndless();
 
-      menuOverlay.classList.add('hidden');
-      modalOverlay.classList.add('hidden');
-      armoryOverlay.classList.add('hidden');
-      hudTop.classList.remove('hidden');
-      hudBottom.classList.remove('hidden');
+      [menuOverlay, levelsOverlay, missionsOverlay, trophiesOverlay, armoryOverlay, modalOverlay].forEach(el => el.classList.add('hidden'));
+      hudTop.classList.remove('hidden'); hudBottom.classList.remove('hidden');
       syncHUD();
     }
 
     function returnToMenu() {
-      state.screen = 'menu'; state.focusActive = false; drag.active = false;
+      state.screen = 'menu'; state.focusActive = false; drag.active = false; state.fever = false;
       clearEntities();
-      addPrism(W * 0.62, groundY() * 0.44, 26);
-      addTarget({ x: W * 0.80, y: groundY() * 0.50, r: 28, kind: 'drone', moveAmpY: 45, moveSpd: 1.1 });
-      hudTop.classList.add('hidden');
-      hudBottom.classList.add('hidden');
-      modalOverlay.classList.add('hidden');
-      armoryOverlay.classList.add('hidden');
-      aimHint.classList.add('hidden');
-      menuOverlay.classList.remove('hidden');
-      syncHUD();
+      addPrism(W * 0.62, groundY() * 0.42, 26);
+      addGravWell(W * 0.78, groundY() * 0.60, 56, 300);
+      addTarget({ x: W * 0.82, y: groundY() * 0.36, r: 28, kind: 'drone', moveAmpY: 36, moveSpd: 1.1 });
+      hudTop.classList.add('hidden'); hudBottom.classList.add('hidden'); aimHint.classList.add('hidden');
+      feverOverlay.style.opacity = '0';
+      [modalOverlay, armoryOverlay, levelsOverlay, missionsOverlay, trophiesOverlay].forEach(el => el.classList.add('hidden'));
+      menuOverlay.classList.remove('hidden'); syncHUD();
     }
 
-    function statCard(label, value) {
-      return `<div class="stat-box"><div class="stat-lbl">${label}</div><div class="stat-val tabular">${value}</div></div>`;
-    }
+    const statCard = (l, v) => `<div class="stat-box"><div class="stat-lbl">${l}</div><div class="stat-val tabular">${v}</div></div>`;
     function modalBtn(label, primary, onClick) {
-      const btn = document.createElement('button');
-      btn.textContent = label;
-      btn.className = primary ? 'btn btn-primary btn-block' : 'btn btn-secondary btn-block';
-      btn.addEventListener('click', onClick);
-      return btn;
+      const b = document.createElement('button'); b.textContent = label;
+      b.className = primary ? 'btn btn-primary btn-block' : 'btn btn-secondary btn-block';
+      b.addEventListener('click', onClick); return b;
     }
 
     function openPause() {
       if (state.screen !== 'playing') return;
       state.screen = 'paused'; state.focusActive = false; drag.active = false;
-      modalBadge.textContent = 'PAUSED';
-      modalTitle.textContent = 'Take a Breather';
-      modalSub.textContent = state.mode === 'trickshot' ? `Puzzle ${state.stage}` : `Stage ${state.stage}`;
-      modalStars.classList.add('hidden');
-      modalStats.innerHTML = statCard('Score', state.score.toLocaleString()) + statCard('Max Combo', `×${Math.max(1, state.maxCombo)}`);
-      modalActions.innerHTML = '';
-      modalActions.appendChild(modalBtn('Resume', true, () => { state.screen = 'playing'; modalOverlay.classList.add('hidden'); }));
-      modalActions.appendChild(modalBtn('Restart', false, () => startMode(state.mode, state.stage)));
-      modalActions.appendChild(modalBtn('Main Menu', false, returnToMenu));
+      $('modalBadge').textContent = 'PAUSED'; $('modalTitle').textContent = 'Take a Breather';
+      $('modalSub').textContent = state.mode === 'trickshot' ? `Puzzle ${state.stage}` : `Stage ${state.stage}`;
+      $('modalStars').classList.add('hidden');
+      $('modalStats').innerHTML = statCard('Score', state.score.toLocaleString()) + statCard('Max Combo', `×${Math.max(1, state.maxCombo)}`);
+      const acts = $('modalActions'); acts.innerHTML = '';
+      acts.appendChild(modalBtn('Resume', true, () => { state.screen = 'playing'; modalOverlay.classList.add('hidden'); }));
+      acts.appendChild(modalBtn('Restart', false, () => startMode(state.mode, state.stage)));
+      acts.appendChild(modalBtn('Levels Map', false, () => openLevels(state.mode === 'trickshot' ? 'trickshot' : 'campaign')));
+      acts.appendChild(modalBtn('Main Menu', false, returnToMenu));
       modalOverlay.classList.remove('hidden');
     }
 
@@ -1279,205 +1158,243 @@
     function finishStageClear() {
       sfx.victory(); buzz([25, 40, 25]);
       const accuracy = state.shotsFired > 0 ? Math.min(100, Math.round((state.shotsHit / state.shotsFired) * 100)) : 100;
-      const bonus = state.mode === 'trickshot' ? (state.arrowsLeft * 40 + 60) : (40 + state.stage * 18);
+      const bonus = Math.round((state.mode === 'trickshot' ? (state.arrowsLeft * 40 + 70) : (45 + state.stage * 20)) * coinMultiplier());
       state.runCoins += bonus; bankRunCoins();
-      state.screen = 'result'; state.focusActive = false;
-      modalBadge.textContent = state.mode === 'trickshot' ? 'PUZZLE SOLVED' : 'STAGE CLEAR';
-      modalTitle.textContent = state.mode === 'trickshot' ? `Puzzle ${state.stage} Mastered!` : `Stage ${state.stage} Complete!`;
-      modalSub.textContent = 'Precision pays off — ready for the next challenge?';
+      spawnParticles(W * 0.5, H * 0.35, '#fbbf24', 34, 340, 4.5, 0.9);
+      spawnParticles(W * 0.5, H * 0.35, '#38bdf8', 24, 300, 4, 0.85);
+
+      const starCount = state.mode === 'trickshot'
+        ? (state.arrowsLeft >= Math.ceil(state.arrowsLeftMax * 0.5) ? 3 : (state.arrowsLeft >= 1 ? 2 : 1))
+        : (state.hp >= state.maxHp - 1 && accuracy >= 55 ? 3 : (state.hp >= 2 ? 2 : 1));
 
       if (state.mode === 'trickshot') {
-        const sc = state.arrowsLeft >= Math.ceil(state.arrowsLeftMax * 0.5) ? 3 : (state.arrowsLeft >= 1 ? 2 : 1);
-        save.trickshotStars[state.stage] = Math.max(save.trickshotStars[state.stage] || 0, sc);
-        save.trickshotUnlocked = Math.max(save.trickshotUnlocked, state.stage + 1);
-        persistSave();
-        modalStars.innerHTML = [1, 2, 3].map(i => `<span style="color:${i <= sc ? '#fbbf24' : 'var(--border)'}">★</span>`).join('');
-        modalStars.classList.remove('hidden');
+        save.trickshotStars[state.stage] = Math.max(save.trickshotStars[state.stage] || 0, starCount);
+        save.trickshotUnlocked = Math.max(save.trickshotUnlocked, Math.min(20, state.stage + 1));
+        if (Object.keys(save.trickshotStars).length >= 10) unlockAch('puzzle10');
       } else {
-        save.bestStage = Math.max(save.bestStage, state.stage + 1); persistSave();
-        modalStars.classList.add('hidden');
+        save.campaignStars[state.stage] = Math.max(save.campaignStars[state.stage] || 0, starCount);
+        save.bestStage = Math.max(save.bestStage, Math.min(30, state.stage + 1));
+        if (state.stage >= 30) unlockAch('stage30');
       }
+      persistSave();
 
-      modalStats.innerHTML =
-        statCard('Score', state.score.toLocaleString()) + statCard('Gold Earned', `+${bonus}`) +
-        statCard('Accuracy', `${accuracy}%`) + statCard('Max Combo', `×${Math.max(1, state.maxCombo)}`);
-      modalActions.innerHTML = '';
-      modalActions.appendChild(modalBtn(state.mode === 'trickshot' ? 'Next Puzzle →' : 'Next Stage →', true, () => {
-        state.stage += 1; state.hp = Math.min(state.maxHp, state.hp + 1); state.screen = 'playing';
-        if (state.mode === 'campaign') setupCampaignStage(state.stage); else setupTrickshotLevel(state.stage);
-        modalOverlay.classList.add('hidden'); syncHUD();
-      }));
-      modalActions.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
-      modalActions.appendChild(modalBtn('Main Menu', false, returnToMenu));
+      state.screen = 'result'; state.focusActive = false;
+      $('modalBadge').textContent = state.mode === 'trickshot' ? 'PUZZLE SOLVED' : 'STAGE CLEAR';
+      $('modalTitle').textContent = state.mode === 'trickshot' ? `Puzzle ${state.stage} Mastered!` : `Stage ${state.stage} Complete!`;
+      $('modalSub').textContent = (state.mode === 'campaign' && state.stage === 30) ? 'You conquered all 30 stages!' : 'Precision pays off — ready for the next challenge?';
+      $('modalStars').innerHTML = [1, 2, 3].map(i => `<span style="color:${i <= starCount ? '#fbbf24' : 'var(--border)'}">★</span>`).join('');
+      $('modalStars').classList.remove('hidden');
+      $('modalStats').innerHTML = statCard('Score', state.score.toLocaleString()) + statCard('Gold Earned', `+${bonus}`) + statCard('Accuracy', `${accuracy}%`) + statCard('Max Combo', `×${Math.max(1, state.maxCombo)}`);
+      const acts = $('modalActions'); acts.innerHTML = '';
+      const maxLvl = state.mode === 'trickshot' ? 20 : 30;
+      if (state.stage < maxLvl) {
+        acts.appendChild(modalBtn(state.mode === 'trickshot' ? 'Next Puzzle →' : 'Next Stage →', true, () => {
+          state.stage += 1; state.hp = Math.min(state.maxHp, state.hp + 1); state.screen = 'playing';
+          if (state.mode === 'campaign') setupCampaignStage(state.stage); else setupTrickshotLevel(state.stage);
+          modalOverlay.classList.add('hidden'); syncHUD();
+        }));
+      }
+      acts.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
+      acts.appendChild(modalBtn('Main Menu', false, returnToMenu));
       modalOverlay.classList.remove('hidden');
     }
 
     function finishGameOver(reason = 'Defeated') {
-      bankRunCoins();
-      state.screen = 'result'; state.focusActive = false;
-      modalBadge.textContent = reason.toUpperCase();
-      modalTitle.textContent = state.mode === 'trickshot' ? 'Out of Arrows' : 'Run Complete';
-      modalSub.textContent = 'Upgrade your bow or sharpen your angle and try again.';
-      modalStars.classList.add('hidden');
+      bankRunCoins(); state.screen = 'result'; state.focusActive = false;
+      $('modalBadge').textContent = reason.toUpperCase();
+      $('modalTitle').textContent = state.mode === 'trickshot' ? 'Out of Arrows' : 'Run Complete';
+      $('modalSub').textContent = 'Upgrade your bow or sharpen your angle and try again.';
+      $('modalStars').classList.add('hidden');
       const accuracy = state.shotsFired > 0 ? Math.min(100, Math.round((state.shotsHit / state.shotsFired) * 100)) : 0;
-      modalStats.innerHTML =
-        statCard('Final Score', state.score.toLocaleString()) + statCard('Best Score', save.bestScore.toLocaleString()) +
-        statCard('Stage / Wave', String(state.mode === 'endless' ? Math.floor(state.endlessKilled / 6) + 1 : state.stage)) +
-        statCard('Accuracy', `${accuracy}%`);
-      modalActions.innerHTML = '';
-      modalActions.appendChild(modalBtn('Play Again', true, () => startMode(state.mode, state.mode === 'trickshot' ? state.stage : 1)));
-      modalActions.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
-      modalActions.appendChild(modalBtn('Main Menu', false, returnToMenu));
+      $('modalStats').innerHTML = statCard('Final Score', state.score.toLocaleString()) + statCard('Best Score', save.bestScore.toLocaleString()) + statCard('Stage / Wave', String(state.mode === 'endless' ? Math.floor(state.endlessKilled / 6) + 1 : state.stage)) + statCard('Accuracy', `${accuracy}%`);
+      const acts = $('modalActions'); acts.innerHTML = '';
+      acts.appendChild(modalBtn('Play Again', true, () => startMode(state.mode, state.mode === 'trickshot' ? state.stage : 1)));
+      acts.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
+      acts.appendChild(modalBtn('Main Menu', false, returnToMenu));
       modalOverlay.classList.remove('hidden');
     }
 
-    // ==================== ARMORY ====================
-    function openArmory() { renderArmory(); armoryOverlay.classList.remove('hidden'); }
-    function renderArmory() {
-      armoryCoins.textContent = String(save.coins);
-      upgradesList.innerHTML = '';
-      UPGRADE_DEFS.forEach(def => {
-        const lvl = save.upgrades[def.key] || 0;
-        const maxed = lvl >= def.max;
-        const cost = upgradeCost(def);
-        const canBuy = !maxed && save.coins >= cost;
-        const row = document.createElement('div');
-        row.className = 'upgrade-row';
-        row.innerHTML = `
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong style="font-size:14px;">${def.name}</strong>
-              <span style="font-size:12px;color:var(--muted);">Lv ${lvl}/${def.max}</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${def.desc}</div>
-            <div class="pip-row">
-              ${Array.from({ length: def.max }, (_, i) => `<span class="pip" style="background:${i < lvl ? 'var(--primary)' : 'var(--border)'}"></span>`).join('')}
-            </div>
-          </div>
-          <button class="btn" style="padding:8px 12px;font-size:12px;${
-            maxed ? 'background:var(--border);color:var(--muted);' :
-            canBuy ? 'background:#fbbf24;color:#0f172a;' :
-            'border:1px solid var(--border);color:var(--muted);opacity:0.6;'
-          }">${maxed ? 'MAX' : `${cost} ●`}</button>
-        `;
-        const btn = row.querySelector('button');
-        if (!maxed && canBuy) {
-          btn.addEventListener('click', () => {
-            save.coins -= cost; save.upgrades[def.key] = lvl + 1;
-            persistSave(); sfx.prism(); renderArmory(); syncHUD();
-          });
-        }
-        upgradesList.appendChild(row);
-      });
-
-      skinsGrid.innerHTML = '';
-      Object.values(SKINS).forEach(skin => {
-        const unlocked = save.unlockedSkins.includes(skin.id);
-        const equipped = save.selectedSkin === skin.id;
-        const canBuy = !unlocked && save.coins >= skin.cost;
-        const card = document.createElement('button');
-        card.className = 'skin-card';
-        if (equipped) card.style.borderColor = 'var(--primary)';
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="width:15px;height:15px;border-radius:999px;background:${skin.bow};box-shadow:0 0 10px ${skin.glow};"></span>
-            <span style="font-size:12px;font-weight:800;color:${equipped ? 'var(--primary)' : 'var(--muted)'};">${
-              equipped ? 'EQUIPPED' : (unlocked ? 'USE' : `${skin.cost} ●`)
-            }</span>
-          </div>
-          <div style="font-size:13px;font-weight:800;color:var(--fg);">${skin.name}</div>
-        `;
-        card.addEventListener('click', () => {
-          if (unlocked) { save.selectedSkin = skin.id; persistSave(); sfx.bounce(); renderArmory(); }
-          else if (canBuy) {
-            save.coins -= skin.cost; save.unlockedSkins.push(skin.id); save.selectedSkin = skin.id;
-            persistSave(); sfx.victory(); renderArmory(); syncHUD();
+    // ==================== SUB-MENUS (LEVELS / MISSIONS / TROPHIES / ARMORY) ====================
+    let activeLvlTab = 'campaign';
+    function openLevels(tab = 'campaign') {
+      activeLvlTab = tab;
+      document.querySelectorAll('[data-lvl-tab]').forEach(b => b.classList.toggle('active', b.dataset.lvlTab === tab));
+      renderLevels(); levelsOverlay.classList.remove('hidden');
+    }
+    function renderLevels() {
+      const grid = $('levelsGrid'); grid.innerHTML = '';
+      if (activeLvlTab === 'campaign') {
+        BIOMES.forEach(b => {
+          const hdr = document.createElement('div'); hdr.className = 'biome-header';
+          hdr.innerHTML = `<span style="color:${b.accent};">${b.name}</span><span class="muted">${b.range[0]}–${b.range[1]}</span>`;
+          grid.appendChild(hdr);
+          for (let s = b.range[0]; s <= b.range[1]; s++) {
+            const unlocked = s <= save.bestStage;
+            const stars = save.campaignStars[s] || 0;
+            const isBoss = s % 5 === 0;
+            const c = document.createElement('button');
+            c.className = `lvl-card ${isBoss ? 'boss' : ''} ${unlocked ? '' : 'locked'}`;
+            c.innerHTML = `<span>${isBoss ? '💀' : ''} ${s}</span><span class="lvl-stars" style="color:${stars ? '#fbbf24' : 'var(--border)'}">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+            if (unlocked) c.addEventListener('click', () => startMode('campaign', s));
+            grid.appendChild(c);
           }
         });
-        skinsGrid.appendChild(card);
+      } else {
+        for (let s = 1; s <= 20; s++) {
+          const unlocked = s <= save.trickshotUnlocked;
+          const stars = save.trickshotStars[s] || 0;
+          const c = document.createElement('button');
+          c.className = `lvl-card ${unlocked ? '' : 'locked'}`;
+          c.innerHTML = `<span>#${s}</span><span class="lvl-stars" style="color:${stars ? '#fbbf24' : 'var(--border)'}">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+          if (unlocked) c.addEventListener('click', () => startMode('trickshot', s));
+          grid.appendChild(c);
+        }
+      }
+    }
+
+    function openMissions() {
+      const list = $('missionsList'); list.innerHTML = '';
+      save.missions.forEach((m, i) => {
+        const done = m.prog >= m.goal;
+        const row = document.createElement('div'); row.className = 'mission-row';
+        row.innerHTML = `
+          <div style="flex:1;min-width:0;">
+            <strong style="font-size:13px;">${m.label}</strong>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${m.prog} / ${m.goal} • Reward: +${m.reward} ●</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100, (m.prog / m.goal) * 100)}%;background:${done ? '#34d399' : 'var(--primary)'};"></div></div>
+          </div>
+          <button class="btn" style="padding:7px 11px;font-size:12px;flex-shrink:0;${
+            m.claimed ? 'background:var(--border);color:var(--muted);' :
+            done ? 'background:#fbbf24;color:#0f172a;' : 'border:1px solid var(--border);color:var(--muted);opacity:0.6;'
+          }">${m.claimed ? 'DONE' : (done ? 'CLAIM' : `${m.prog}/${m.goal}`)}</button>
+        `;
+        if (done && !m.claimed) {
+          row.querySelector('button').addEventListener('click', () => {
+            m.claimed = true; save.coins += m.reward; persistSave(); sfx.victory(); openMissions(); syncMenuBadges();
+          });
+        }
+        list.appendChild(row);
+      });
+      missionsOverlay.classList.remove('hidden');
+    }
+
+    function openTrophies() {
+      const grid = $('trophiesGrid'); grid.innerHTML = '';
+      $('trophySummary').textContent = `${save.achievements.length} / ${ACHIEVEMENTS.length} Unlocked (+50 ● each)`;
+      ACHIEVEMENTS.forEach(a => {
+        const got = save.achievements.includes(a.id);
+        const c = document.createElement('div'); c.className = 'ach-card';
+        c.style.borderColor = got ? 'rgba(251,191,36,0.65)' : 'var(--border)';
+        c.style.opacity = got ? '1' : '0.52';
+        c.innerHTML = `<div style="font-size:13px;font-weight:800;color:${got ? '#fbbf24' : 'var(--fg)'};">${got ? '🏆 ' : '🔒 '}${a.name}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">${a.desc}</div>`;
+        grid.appendChild(c);
+      });
+      trophiesOverlay.classList.remove('hidden');
+    }
+
+    function openArmory() { renderArmory(); armoryOverlay.classList.remove('hidden'); }
+    function renderArmory() {
+      $('armoryCoins').textContent = String(save.coins);
+      const uList = $('upgradesList'); uList.innerHTML = '';
+      UPGRADE_DEFS.forEach(def => {
+        const lvl = save.upgrades[def.key] || 0, maxed = lvl >= def.max, cost = upgradeCost(def), can = !maxed && save.coins >= cost;
+        const row = document.createElement('div'); row.className = 'upgrade-row';
+        row.innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:13px;">${def.name}</strong><span style="font-size:11px;color:var(--muted);">Lv ${lvl}/${def.max}</span></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:1px;">${def.desc}</div>
+            <div class="pip-row">${Array.from({ length: def.max }, (_, i) => `<span class="pip" style="background:${i < lvl ? 'var(--primary)' : 'var(--border)'}"></span>`).join('')}</div>
+          </div>
+          <button class="btn" style="padding:7px 11px;font-size:12px;flex-shrink:0;${maxed ? 'background:var(--border);color:var(--muted);' : can ? 'background:#fbbf24;color:#0f172a;' : 'border:1px solid var(--border);color:var(--muted);opacity:0.6;'}">${maxed ? 'MAX' : `${cost} ●`}</button>`;
+        if (!maxed && can) row.querySelector('button').addEventListener('click', () => { save.coins -= cost; save.upgrades[def.key] = lvl + 1; persistSave(); sfx.prism(); renderArmory(); syncHUD(); });
+        uList.appendChild(row);
+      });
+      const sg = $('skinsGrid'); sg.innerHTML = '';
+      Object.values(SKINS).forEach(skin => {
+        const un = save.unlockedSkins.includes(skin.id), eq = save.selectedSkin === skin.id, can = !un && save.coins >= skin.cost;
+        const card = document.createElement('button'); card.className = 'skin-card';
+        if (eq) card.style.borderColor = 'var(--primary)';
+        const bg = skin.rainbow ? 'linear-gradient(90deg,#38bdf8,#c084fc,#fbbf24,#34d399)' : skin.bow;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;"><span style="width:15px;height:15px;border-radius:999px;background:${bg};box-shadow:0 0 10px ${skin.glow};"></span><span style="font-size:11px;font-weight:900;color:${eq ? 'var(--primary)' : 'var(--muted)'};">${eq ? 'EQUIPPED' : (un ? 'USE' : `${skin.cost} ●`)}</span></div><div style="font-size:13px;font-weight:800;">${skin.name}</div>`;
+        card.addEventListener('click', () => {
+          if (un) { save.selectedSkin = skin.id; persistSave(); sfx.bounce(); renderArmory(); }
+          else if (can) { save.coins -= skin.cost; save.unlockedSkins.push(skin.id); save.selectedSkin = skin.id; persistSave(); sfx.victory(); renderArmory(); syncHUD(); }
+        });
+        sg.appendChild(card);
       });
     }
 
-    // ==================== FX ====================
+    // ==================== FX & COMBAT ====================
     function spawnParticles(x, y, color, count = 14, speed = 220, size = 3.5, life = 0.55) {
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const s = speed * (0.25 + Math.random() * 0.85);
-        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: size * (0.5 + Math.random() * 0.8), color, life: life * (0.65 + Math.random() * 0.55), maxLife: life, gravity: 260 });
+        const a = Math.random() * Math.PI * 2, s = speed * (0.25 + Math.random() * 0.85);
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: size * (0.5 + Math.random() * 0.8), color, life: life * (0.65 + Math.random() * 0.55), maxLife: life, gravity: 250 });
       }
     }
-    function addFloatText(x, y, text, color = '#f8fafc', scale = 1) {
-      floatTexts.push({ x, y, text, color, scale, life: 1.0, maxLife: 1.0, vy: -52 });
-    }
-    function addShockwave(x, y, maxR, color = '#f97316') {
-      shockwaves.push({ x, y, r: 8, maxR, color, life: 0.38, maxLife: 0.38 });
+    const addFloatText = (x, y, text, color = '#f8fafc', scale = 1) => floatTexts.push({ x, y, text, color, scale, life: 1.0, maxLife: 1.0, vy: -52 });
+    const addShockwave = (x, y, maxR, color = '#f97316') => shockwaves.push({ x, y, r: 8, maxR, color, life: 0.38, maxLife: 0.38 });
+
+    function activateShield() {
+      if (state.screen !== 'playing' || archer.shieldCooldown > 0) return;
+      archer.shieldActive = 1.6;
+      archer.shieldCooldown = Math.max(4, 8.5 - (save.upgrades.armor || 0) * 1.2);
+      sfx.shield(); buzz(20);
+      addShockwave(archer.x, archer.y - 6, 75, '#38bdf8');
+      addFloatText(archer.x + 20, archer.y - 54, 'SHIELD ON!', '#38bdf8', 0.95);
+      syncHUD();
     }
 
-    // ==================== SHOOTING ====================
     function fireArrow(angle, powerFrac) {
       if (state.mode === 'trickshot' && state.arrowsLeft <= 0) return;
       const type = (state.ammo[state.selectedArrow] > 0 || state.ammo[state.selectedArrow] === Infinity) ? state.selectedArrow : 'steel';
       if (state.ammo[type] !== Infinity) state.ammo[type] -= 1;
       if (state.mode === 'trickshot') state.arrowsLeft -= 1;
+      state.hasShotOnce = true; state.shotsFired += 1;
+      const spd = getMaxLaunchSpeed() * Math.max(0.26, Math.min(1, powerFrac)), skin = currentSkin();
 
-      state.hasShotOnce = true;
-      state.shotsFired += 1;
-      const spd = getMaxLaunchSpeed() * Math.max(0.26, Math.min(1, powerFrac));
-      const skin = currentSkin();
-
-      const spawnOne = (ang, speedMul, arrowType, isSplitChild) => {
-        const color = arrowType === 'blast' ? '#fb7185' : arrowType === 'bounce' ? '#fbbf24' : arrowType === 'split' ? '#a78bfa' : skin.trail;
+      const spawnOne = (ang, mul, t, splitChild) => {
+        const col = t === 'blast' ? '#fb7185' : t === 'bounce' ? '#fbbf24' : t === 'split' ? '#a78bfa' : t === 'pierce' ? '#2dd4bf' : t === 'shock' ? '#60a5fa' : (state.fever ? '#fb923c' : skin.trail);
         arrows.push({
           x: archer.x + Math.cos(ang) * 28, y: archer.y - 6 + Math.sin(ang) * 28,
-          vx: Math.cos(ang) * spd * speedMul, vy: Math.sin(ang) * spd * speedMul,
-          type: arrowType, color, bouncesLeft: arrowType === 'bounce' ? 4 : 0, bouncesDone: 0,
-          prismUsed: isSplitChild, hasHit: false,
-          damage: (arrowType === 'blast' ? 2 : 1) + (save.upgrades.power >= 4 ? 1 : 0),
+          vx: Math.cos(ang) * spd * mul, vy: Math.sin(ang) * spd * mul,
+          type: t, color: col, bouncesLeft: t === 'bounce' ? 4 : 0, bouncesDone: 0,
+          prismUsed: splitChild, portalCd: 0, hasHit: false, piercedIds: [],
+          damage: (t === 'blast' || t === 'pierce' ? 2 : 1) + (save.upgrades.power >= 4 ? 1 : 0) + (state.fever ? 1 : 0),
           trail: [], life: 6.5, dead: false
         });
       };
-      if (type === 'split') {
-        spawnOne(angle - 0.11, 0.98, 'steel', false);
-        spawnOne(angle, 1.02, 'steel', false);
-        spawnOne(angle + 0.11, 0.98, 'steel', false);
-      } else {
-        spawnOne(angle, 1, type, false);
-      }
+      if (type === 'split') { spawnOne(angle - 0.11, 0.98, 'steel', false); spawnOne(angle, 1.02, 'steel', false); spawnOne(angle + 0.11, 0.98, 'steel', false); }
+      else spawnOne(angle, 1, type, false);
       if (state.ammo[type] <= 0 && state.ammo[type] !== Infinity) state.selectedArrow = 'steel';
 
-      archer.recoil = 1;
-      state.shake = Math.max(state.shake, 3 + powerFrac * 4);
+      archer.recoil = 1; state.shake = Math.max(state.shake, 3 + powerFrac * 4);
       sfx.shoot(powerFrac, type); buzz(14);
       spawnParticles(archer.x + Math.cos(angle) * 26, archer.y - 6 + Math.sin(angle) * 26, skin.bow, 6, 95, 2.5, 0.25);
       syncHUD();
     }
 
-    function distPointToSegment(px, py, x1, y1, x2, y2) {
-      const dx = x2 - x1, dy = y2 - y1;
-      const lenSq = dx * dx + dy * dy;
-      let t = lenSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lenSq;
-      t = Math.max(0, Math.min(1, t));
-      const cx = x1 + t * dx, cy = y1 + t * dy;
-      const len = Math.sqrt(lenSq) || 1;
-      return { dist: Math.hypot(px - cx, py - cy), cx, cy, nx: -dy / len, ny: dx / len };
-    }
-    function angleDiff(a, b) {
-      let d = a - b;
-      while (d > Math.PI) d -= Math.PI * 2;
-      while (d < -Math.PI) d += Math.PI * 2;
-      return d;
+    function chainLightning(originTarget) {
+      sfx.shock(); unlockAch('shock1');
+      let curr = originTarget; const visited = new Set([curr.id]);
+      for (let hop = 0; hop < 3; hop++) {
+        let best = null, bestD = 260 * unit();
+        targets.forEach(t => { if (!t.dead && !visited.has(t.id)) { const d = Math.hypot(t.x - curr.x, t.y - curr.y); if (d < bestD) { bestD = d; best = t; } } });
+        if (!best) break;
+        visited.add(best.id);
+        lightningArcs.push({ x1: curr.x, y1: curr.y, x2: best.x, y2: best.y, life: 0.34, maxLife: 0.34 });
+        best.stunTimer = 2.5;
+        damageTarget(best, 2, false, 'ZAP!');
+        curr = best;
+      }
     }
 
     function triggerExplosion(x, y, radius) {
-      sfx.explode(); buzz(60);
-      state.shake = Math.max(state.shake, 16);
-      state.hitStop = 0.045;
+      sfx.explode(); buzz(60); state.shake = Math.max(state.shake, 16); state.hitStop = 0.045;
       addShockwave(x, y, radius, '#fb923c');
-      spawnParticles(x, y, '#f97316', 28, 340, 5.2, 0.65);
-      spawnParticles(x, y, '#fde047', 16, 220, 3.8, 0.48);
-      spawnParticles(x, y, '#475569', 10, 140, 6.0, 0.72);
+      spawnParticles(x, y, '#f97316', 26, 340, 5.2, 0.65); spawnParticles(x, y, '#fde047', 14, 220, 3.8, 0.48);
       targets.forEach(t => { if (!t.dead && Math.hypot(t.x - x, t.y - y) <= radius + t.r) damageTarget(t, t.kind === 'boss' ? 3 : 99, true, 'BLAST!'); });
-      barrels.forEach(b => { if (!b.dead && Math.hypot(b.x - x, b.y - y) <= radius + b.r) { b.dead = true; setTimeout(() => triggerExplosion(b.x, b.y, 130 * unit()), 95); } });
+      barrels.forEach(b => { if (!b.dead && Math.hypot(b.x - x, b.y - y) <= radius + b.r) { b.dead = true; trackMission('barrels', 1); setTimeout(() => triggerExplosion(b.x, b.y, 130 * unit()), 90); } });
+      walls.forEach(w => { if (w.kind === 'glass' && !w.broken) { const h = distPointToSegment(x, y, w.x1, w.y1, w.x2, w.y2); if (h.dist <= radius) { w.broken = true; spawnParticles(h.cx, h.cy, '#bae6fd', 18, 220, 3.5, 0.5); sfx.glass(); } } });
       enemyArrows.forEach(ea => { if (Math.hypot(ea.x - x, ea.y - y) <= radius) { ea.dead = true; spawnParticles(ea.x, ea.y, '#fb7185', 6, 120, 2.5, 0.3); } });
     }
 
@@ -1485,19 +1402,35 @@
       if (t.dead) return;
       t.hp -= dmg; t.hitFlash = 0.16;
       state.combo += 1; state.maxCombo = Math.max(state.maxCombo, state.combo);
+      if (state.combo >= 5) unlockAch('combo5');
+      if (state.combo >= 10) unlockAch('combo10');
       const critMul = isCrit ? (1.5 + (save.upgrades.crit || 0) * 0.25) : 1;
       const comboMul = 1 + Math.min(4, (state.combo - 1) * 0.25);
       const pts = Math.round(t.points * critMul * comboMul);
+      if (t.kind === 'boss' && t.hp > 0 && t.hp <= t.maxHp * 0.5 && !t.enraged) {
+        t.enraged = true; t.shieldSpin *= 1.55; t.shootInterval *= 0.78;
+        addShockwave(t.x, t.y, t.r * 3.2, '#ef4444');
+        addFloatText(t.x, t.y - t.r - 20, 'ENRAGED PHASE 2!', '#ef4444', 1.25);
+      }
       if (t.hp <= 0) {
         t.dead = true; state.score += pts;
-        state.runCoins += t.kind === 'boss' ? 85 : (isCrit ? 12 : 7);
+        const coinGain = Math.round((t.kind === 'boss' ? 110 : (t.kind === 'golden' ? 65 : (isCrit ? 12 : 7))) * coinMultiplier());
+        state.runCoins += coinGain;
+        save.counters.hits = (save.counters.hits || 0) + 1;
+        unlockAch('first_hit'); trackMission('hits', 1);
+        if (isCrit) trackMission('bullseyes', 1);
+        if (t.kind === 'boss') { save.counters.bosses += 1; unlockAch('boss1'); trackMission('bosses', 1); }
+        if (t.kind === 'golden') {
+          unlockAch('golden1'); state.ammo.pierce += 1; state.ammo.shock += 1; state.ammo.blast += 1;
+          addFloatText(t.x, t.y - 34, '+AMMO DROP!', '#fde047', 1.15);
+        }
         if (state.mode === 'endless') state.endlessKilled += 1;
         state.focusEnergy = Math.min(state.focusMax, state.focusEnergy + (isCrit ? 20 : 12));
         state.shake = Math.max(state.shake, t.kind === 'boss' ? 22 : (isCrit ? 9 : 5.5));
         state.hitStop = t.kind === 'boss' ? 0.12 : (isCrit ? 0.04 : 0.018);
-        addShockwave(t.x, t.y, t.r * (t.kind === 'boss' ? 3.5 : 2.1), isCrit ? '#fbbf24' : '#38bdf8');
-        spawnParticles(t.x, t.y, isCrit ? '#fbbf24' : '#38bdf8', t.kind === 'boss' ? 42 : 18, t.kind === 'boss' ? 380 : 240, 4.2, 0.62);
-        addFloatText(t.x, t.y - t.r * 0.6, `${label || (isCrit ? 'BULLSEYE!' : 'HIT!')} +${pts}`, isCrit ? '#fbbf24' : '#38bdf8', isCrit ? 1.18 : 1);
+        addShockwave(t.x, t.y, t.r * (t.kind === 'boss' ? 3.5 : 2.1), t.kind === 'golden' ? '#fde047' : (isCrit ? '#fbbf24' : '#38bdf8'));
+        spawnParticles(t.x, t.y, t.kind === 'golden' ? '#fde047' : (isCrit ? '#fbbf24' : '#38bdf8'), t.kind === 'boss' ? 44 : 18, t.kind === 'boss' ? 380 : 240, 4.2, 0.62);
+        addFloatText(t.x, t.y - t.r * 0.6, `${label || (isCrit ? 'BULLSEYE!' : 'HIT!')} +${pts}`, t.kind === 'golden' ? '#fde047' : (isCrit ? '#fbbf24' : '#38bdf8'), isCrit ? 1.18 : 1);
         sfx.hit(state.combo, isCrit); buzz(isCrit ? 32 : 16);
         comboBadge.classList.remove('combo-pop'); void comboBadge.offsetWidth; comboBadge.classList.add('combo-pop');
       } else {
@@ -1512,124 +1445,177 @@
     function hurtPlayer(dmg = 1) {
       if (state.screen !== 'playing' || state.stageEnding) return;
       state.hp = Math.max(0, state.hp - dmg); state.combo = 0; state.shake = Math.max(state.shake, 14);
-      sfx.hurt(); buzz(70);
-      damageOverlay.style.opacity = '1'; setTimeout(() => { damageOverlay.style.opacity = '0'; }, 180);
-      syncHUD();
-      if (state.hp <= 0) finishGameOver('Defeated');
+      sfx.hurt(); buzz(70); damageOverlay.style.opacity = '1'; setTimeout(() => { damageOverlay.style.opacity = '0'; }, 180);
+      syncHUD(); if (state.hp <= 0) finishGameOver('Defeated');
     }
+
+    function distPointToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+      let t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      const cx = x1 + t * dx, cy = y1 + t * dy, len = Math.sqrt(lenSq) || 1;
+      return { dist: Math.hypot(px - cx, py - cy), cx, cy, nx: -dy / len, ny: dx / len };
+    }
+    function angleDiff(a, b) { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
 
     // ==================== UPDATE ====================
     function update(rawDt) {
-      const dtClamped = Math.min(0.05, rawDt);
-      state.time += dtClamped;
+      const dtC = Math.min(0.05, rawDt);
+      state.time += dtC;
+      if (archer.shieldActive > 0) archer.shieldActive = Math.max(0, archer.shieldActive - dtC);
+      if (archer.shieldCooldown > 0) archer.shieldCooldown = Math.max(0, archer.shieldCooldown - dtC);
 
       if (state.screen === 'playing' && state.focusActive && state.focusEnergy > 0) {
-        state.focusEnergy = Math.max(0, state.focusEnergy - 34 * dtClamped);
+        state.focusEnergy = Math.max(0, state.focusEnergy - 34 * dtC);
         if (state.focusEnergy <= 0) state.focusActive = false;
         state.timeScale = 0.28; focusOverlay.style.opacity = '1';
       } else {
         state.focusActive = false;
-        state.timeScale += (1 - state.timeScale) * Math.min(1, dtClamped * 12);
-        state.focusEnergy = Math.min(state.focusMax, state.focusEnergy + (10 + (save.upgrades.focus || 0) * 3.5) * dtClamped);
+        state.timeScale += (1 - state.timeScale) * Math.min(1, dtC * 12);
+        state.focusEnergy = Math.min(state.focusMax, state.focusEnergy + (10 + (save.upgrades.focus || 0) * 3.5) * dtC);
         focusOverlay.style.opacity = '0';
       }
 
       if (state.screen === 'paused') return;
-      if (state.hitStop > 0) { state.hitStop = Math.max(0, state.hitStop - dtClamped); return; }
+      if (state.hitStop > 0) { state.hitStop = Math.max(0, state.hitStop - dtC); return; }
 
-      const dt = dtClamped * state.timeScale;
-      state.shake = Math.max(0, state.shake - dtClamped * 32);
-      archer.recoil = Math.max(0, archer.recoil - dtClamped * 6);
+      const dt = dtC * state.timeScale, gy = groundY();
+      state.shake = Math.max(0, state.shake - dtC * 32);
+      archer.recoil = Math.max(0, archer.recoil - dtC * 6);
       archer.capePhase += dt * (2.6 + Math.abs(state.wind) / 60);
 
-      const wSpeed = state.wind === 0 ? 18 : state.wind * 1.4;
-      windMotes.forEach(m => {
-        m.x += wSpeed * m.speed * dt;
-        m.y += Math.sin(state.time * 2 + m.x * 0.01) * 14 * dt;
-        if (m.x > W + 40) m.x = -40;
-        if (m.x < -40) m.x = W + 40;
+      // Ambient biome weather & wind streaks
+      const biome = getBiome(state.stage);
+      ambientMotes.forEach(m => {
+        if (biome.weather === 'snow') { m.y += (24 + m.s * 18) * dt; m.x += Math.sin(state.time + m.p) * 18 * dt; if (m.y > gy) { m.y = -6; m.x = Math.random() * W; } }
+        else if (biome.weather === 'embers') { m.y -= (28 + m.s * 22) * dt; m.x += Math.sin(state.time * 2 + m.p) * 14 * dt; if (m.y < 0) { m.y = gy; m.x = Math.random() * W; } }
+        else if (biome.weather === 'dust') { m.x -= (26 + m.s * 20) * dt; if (m.x < 0) { m.x = W + 6; m.y = Math.random() * gy; } }
       });
+      const ws = state.wind === 0 ? 18 : state.wind * 1.4;
+      windMotes.forEach(m => { m.x += ws * m.speed * dt; if (m.x > W + 40) m.x = -40; if (m.x < -40) m.x = W + 40; });
 
-      const gy = groundY();
+      // Golden drone spawns
+      if (state.screen === 'playing' && state.mode !== 'trickshot') {
+        state.goldenTimer -= dt;
+        if (state.goldenTimer <= 0) { spawnGoldenDrone(); state.goldenTimer = 15 + Math.random() * 10; }
+      }
+
       targets.forEach(t => {
         if (t.dead) return;
-        t.phase += dt * t.moveSpd;
-        t.x = t.baseX + Math.sin(t.phase * 0.85) * t.moveAmpX;
-        t.y = Math.max(55, Math.min(gy - t.r - 4, t.baseY + Math.sin(t.phase) * t.moveAmpY));
-        if (t.shieldSpin) t.shieldAngle += t.shieldSpin * dt;
-        if (t.hitFlash > 0) t.hitFlash = Math.max(0, t.hitFlash - dtClamped);
-        if (state.screen === 'playing' && t.shootInterval > 0) {
+        if (t.kind === 'golden') {
+          t.x += t.vx * dt; t.y += Math.sin(state.time * 4) * 32 * dt;
+          if (t.x > W + 50) t.dead = true;
+          return;
+        }
+        if (t.stunTimer > 0) t.stunTimer = Math.max(0, t.stunTimer - dt);
+        else {
+          t.phase += dt * t.moveSpd;
+          t.x = t.baseX + Math.sin(t.phase * 0.85) * t.moveAmpX;
+          t.y = Math.max(58, Math.min(gy - t.r - 4, t.baseY + Math.sin(t.phase) * t.moveAmpY));
+          if (t.shieldSpin) t.shieldAngle += t.shieldSpin * dt;
+        }
+        if (t.hitFlash > 0) t.hitFlash = Math.max(0, t.hitFlash - dtC);
+        if (state.screen === 'playing' && t.shootInterval > 0 && t.stunTimer <= 0) {
           t.shootTimer -= dt;
-          t.telegraph = (t.shootTimer < 0.75 && t.shootTimer > 0) ? (1 - t.shootTimer / 0.75) : 0;
+          t.telegraph = (t.shootTimer < 0.72 && t.shootTimer > 0) ? (1 - t.shootTimer / 0.72) : 0;
           if (t.shootTimer <= 0) {
             t.shootTimer = t.shootInterval;
             const dx = archer.x - t.x, dy = (archer.y - 12) - t.y;
-            const flightT = Math.max(0.75, Math.min(1.65, Math.abs(dx) / (W * 0.44)));
-            const vx = dx / flightT;
-            const vy = (dy - 0.5 * getGravity() * 0.45 * flightT * flightT) / flightT;
-            enemyArrows.push({ x: t.x, y: t.y, vx, vy, r: 9 * unit(), dead: false, life: 4 });
-            if (t.kind === 'boss') enemyArrows.push({ x: t.x, y: t.y, vx: vx * 0.92, vy: vy - 95, r: 9 * unit(), dead: false, life: 4 });
+            const fT = Math.max(0.75, Math.min(1.65, Math.abs(dx) / (W * 0.44)));
+            const vx = dx / fT, vy = (dy - 0.5 * getGravity() * 0.45 * fT * fT) / fT;
+            enemyArrows.push({ x: t.x, y: t.y, vx, vy, dead: false, life: 4 });
+            if (t.kind === 'boss') {
+              enemyArrows.push({ x: t.x, y: t.y, vx: vx * 0.92, vy: vy - 92, dead: false, life: 4 });
+              if (t.enraged) enemyArrows.push({ x: t.x, y: t.y, vx: vx * 1.05, vy: vy + 75, dead: false, life: 4 });
+            }
           }
         }
       });
 
       prisms.forEach(p => { p.angle += dt * 0.9; if (p.cooldown > 0) p.cooldown -= dt; if (p.pulse > 0) p.pulse = Math.max(0, p.pulse - dt * 3); });
+      portals.forEach(p => { p.phase += dt * 4; });
+      gravWells.forEach(g => { g.phase += dt * 2.8; });
       crystals.forEach(c => { if (!c.dead) c.phase += dt * 2.5; });
 
-      const gravity = getGravity();
-      const subSteps = 4;
-      const sdt = dt / subSteps;
-
+      // Sub-stepped Arrow Physics
+      const gravity = getGravity(), sub = 4, sdt = dt / sub;
       for (const a of arrows) {
         if (a.dead) continue;
-        a.life -= dt; if (a.life <= 0) { a.dead = true; continue; }
+        a.life -= dt; if (a.portalCd > 0) a.portalCd -= dt;
+        if (a.life <= 0) { a.dead = true; continue; }
 
-        for (let s = 0; s < subSteps; s++) {
+        for (let s = 0; s < sub; s++) {
           if (a.dead) break;
+          // Wind tunnels
           for (const tn of tunnels) {
-            if (a.x >= tn.x && a.x <= tn.x + tn.w && a.y >= tn.y && a.y <= tn.y + tn.h) {
-              a.vx += tn.fx * sdt * 2.8; a.vy += tn.fy * sdt * 2.8;
+            if (a.x >= tn.x && a.x <= tn.x + tn.w && a.y >= tn.y && a.y <= tn.y + tn.h) { a.vx += tn.fx * sdt * 2.8; a.vy += tn.fy * sdt * 2.8; }
+          }
+          // Gravity Wells
+          for (const gw of gravWells) {
+            const dx = gw.x - a.x, dy = gw.y - a.y, d = Math.hypot(dx, dy);
+            if (d > 14 && d < gw.r * 1.85) {
+              const pull = (gw.strength * 240) / Math.max(600, d * d);
+              a.vx += (dx / d) * pull * sdt * 8; a.vy += (dy / d) * pull * sdt * 8;
             }
           }
-          a.vx += state.wind * sdt; a.vy += gravity * sdt;
+
+          a.vx += state.wind * sdt; a.vy += (a.type === 'pierce' ? gravity * 0.12 : gravity) * sdt;
           a.x += a.vx * sdt; a.y += a.vy * sdt;
 
-          if (a.y >= gy) {
-            if (a.type === 'blast') { a.dead = true; triggerExplosion(a.x, gy - 4, 130 * unit()); break; }
-            if (a.bouncesLeft > 0) {
-              a.y = gy - 2; a.vy = -Math.abs(a.vy) * 0.78; a.bouncesLeft -= 1; a.bouncesDone += 1;
-              sfx.bounce(); spawnParticles(a.x, gy, '#fbbf24', 6, 110, 2.5, 0.25);
-            } else {
-              a.dead = true; stuckArrows.push({ x: a.x, y: gy, angle: Math.atan2(a.vy, a.vx), color: a.color, life: 4 });
-              if (!a.hasHit && state.mode !== 'trickshot') state.combo = 0;
-              break;
-            }
-          }
-          if (a.bouncesLeft > 0) {
-            if (a.x >= W - 6 && a.vx > 0) { a.x = W - 6; a.vx = -Math.abs(a.vx) * 0.85; a.bouncesLeft -= 1; a.bouncesDone += 1; sfx.bounce(); spawnParticles(a.x, a.y, '#fbbf24', 6, 120, 2.5, 0.25); }
-            if (a.y <= 6 && a.vy < 0) { a.y = 6; a.vy = Math.abs(a.vy) * 0.85; a.bouncesLeft -= 1; a.bouncesDone += 1; sfx.bounce(); }
-          }
-          if (a.x < -80 || a.x > W + 120 || a.y > H + 80) { a.dead = true; if (!a.hasHit && state.mode !== 'trickshot') state.combo = 0; break; }
-
-          for (const w of walls) {
-            const hit = distPointToSegment(a.x, a.y, w.x1, w.y1, w.x2, w.y2);
-            if (hit.dist <= 6) {
-              if (a.type === 'blast') { a.dead = true; triggerExplosion(hit.cx, hit.cy, 125 * unit()); break; }
-              if (w.reflective || a.bouncesLeft > 0) {
-                const dot = a.vx * hit.nx + a.vy * hit.ny;
-                a.vx = (a.vx - 2 * dot * hit.nx) * 0.9; a.vy = (a.vy - 2 * dot * hit.ny) * 0.9;
-                a.x = hit.cx + hit.nx * (dot > 0 ? -8 : 8); a.y = hit.cy + hit.ny * (dot > 0 ? -8 : 8);
-                a.bouncesDone += 1; if (a.bouncesLeft > 0) a.bouncesLeft -= 1;
-                sfx.bounce(); buzz(10); spawnParticles(hit.cx, hit.cy, '#fde047', 10, 160, 3, 0.3);
-                addFloatText(hit.cx, hit.cy - 14, `BOUNCE ×${a.bouncesDone}!`, '#fde047', 0.85);
-              } else {
-                a.dead = true; stuckArrows.push({ x: hit.cx, y: hit.cy, angle: Math.atan2(a.vy, a.vx), color: a.color, life: 4 });
-                spawnParticles(hit.cx, hit.cy, '#94a3b8', 7, 110, 2.5, 0.25); break;
+          // Portals
+          if (a.portalCd <= 0) {
+            for (const po of portals) {
+              if (Math.hypot(a.x - po.ax, a.y - po.ay) <= po.r) {
+                const spd = Math.hypot(a.vx, a.vy);
+                const outAng = po.angB !== undefined ? po.angB : Math.atan2(a.vy, a.vx);
+                a.x = po.bx + Math.cos(outAng) * 20; a.y = po.by + Math.sin(outAng) * 20;
+                a.vx = Math.cos(outAng) * spd * 1.05; a.vy = Math.sin(outAng) * spd * 1.05;
+                a.portalCd = 0.25; a.hasHit = true;
+                sfx.portal(); addShockwave(po.ax, po.ay, 42, '#38bdf8'); addShockwave(po.bx, po.by, 48, '#fb923c');
+                addFloatText(po.bx, po.by - 28, 'WARP!', '#fb923c', 1.0);
+                save.counters.portals += 1; trackMission('portals', 1); unlockAch('portal1');
+                break;
               }
             }
           }
+
+          // Ground
+          if (a.y >= gy) {
+            if (a.type === 'blast') { a.dead = true; triggerExplosion(a.x, gy - 4, 130 * unit()); break; }
+            if (a.bouncesLeft > 0) { a.y = gy - 2; a.vy = -Math.abs(a.vy) * 0.78; a.bouncesLeft--; a.bouncesDone++; sfx.bounce(); spawnParticles(a.x, gy, '#fbbf24', 6, 110, 2.5, 0.25); }
+            else { a.dead = true; stuckArrows.push({ x: a.x, y: gy, angle: Math.atan2(a.vy, a.vx), color: a.color, life: 4 }); if (!a.hasHit && state.mode !== 'trickshot') state.combo = 0; break; }
+          }
+          if (a.bouncesLeft > 0) {
+            if (a.x >= W - 6 && a.vx > 0) { a.x = W - 6; a.vx = -Math.abs(a.vx) * 0.85; a.bouncesLeft--; a.bouncesDone++; sfx.bounce(); }
+            if (a.y <= 6 && a.vy < 0) { a.y = 6; a.vy = Math.abs(a.vy) * 0.85; a.bouncesLeft--; a.bouncesDone++; sfx.bounce(); }
+          }
+          if (a.x < -80 || a.x > W + 120 || a.y > H + 80) { a.dead = true; if (!a.hasHit && state.mode !== 'trickshot') state.combo = 0; break; }
+
+          // Walls (Reflect / Solid / Glass)
+          for (const w of walls) {
+            if (w.broken) continue;
+            const hit = distPointToSegment(a.x, a.y, w.x1, w.y1, w.x2, w.y2);
+            if (hit.dist <= 6) {
+              if (w.kind === 'glass') {
+                w.broken = true; sfx.glass(); buzz(16);
+                spawnParticles(hit.cx, hit.cy, '#bae6fd', 18, 220, 3.6, 0.52);
+                addFloatText(hit.cx, hit.cy - 12, 'SHATTER!', '#bae6fd', 0.9);
+                continue;
+              }
+              if (a.type === 'pierce') continue; // Laser slices right through!
+              if (a.type === 'blast') { a.dead = true; triggerExplosion(hit.cx, hit.cy, 125 * unit()); break; }
+              if (w.kind === 'reflect' || a.bouncesLeft > 0) {
+                const dot = a.vx * hit.nx + a.vy * hit.ny;
+                a.vx = (a.vx - 2 * dot * hit.nx) * 0.9; a.vy = (a.vy - 2 * dot * hit.ny) * 0.9;
+                a.x = hit.cx + hit.nx * (dot > 0 ? -8 : 8); a.y = hit.cy + hit.ny * (dot > 0 ? -8 : 8);
+                a.bouncesDone++; if (a.bouncesLeft > 0) a.bouncesLeft--;
+                sfx.bounce(); buzz(10); spawnParticles(hit.cx, hit.cy, '#fde047', 10, 160, 3, 0.3);
+                addFloatText(hit.cx, hit.cy - 14, `BOUNCE ×${a.bouncesDone}!`, '#fde047', 0.85);
+              } else { a.dead = true; stuckArrows.push({ x: hit.cx, y: hit.cy, angle: Math.atan2(a.vy, a.vx), color: a.color, life: 4 }); spawnParticles(hit.cx, hit.cy, '#94a3b8', 7, 110, 2.5, 0.25); break; }
+            }
+          }
           if (a.dead) break;
 
+          // Prisms
           for (const p of prisms) {
             if (a.prismUsed || p.cooldown > 0) continue;
             if (Math.hypot(a.x - p.x, a.y - p.y) <= p.r + 5) {
@@ -1638,45 +1624,49 @@
               sfx.prism(); addShockwave(p.x, p.y, p.r * 2.5, '#c084fc');
               spawnParticles(p.x, p.y, '#e879f9', 16, 220, 3.2, 0.45);
               addFloatText(p.x, p.y - p.r - 8, 'PRISM SPLIT!', '#e879f9', 1.0);
-              [-0.24, 0.24].forEach(off => {
-                arrows.push({ x: p.x, y: p.y, vx: Math.cos(baseAng + off) * spd, vy: Math.sin(baseAng + off) * spd, type: 'steel', color: '#e879f9', bouncesLeft: a.bouncesLeft, bouncesDone: a.bouncesDone, prismUsed: true, hasHit: true, damage: a.damage, trail: [], life: 5, dead: false });
-              });
+              save.counters.prisms += 1; trackMission('prisms', 1); if (save.counters.prisms >= 3) unlockAch('prism3');
+              [-0.24, 0.24].forEach(off => arrows.push({ x: p.x, y: p.y, vx: Math.cos(baseAng + off) * spd, vy: Math.sin(baseAng + off) * spd, type: a.type, color: '#e879f9', bouncesLeft: a.bouncesLeft, bouncesDone: a.bouncesDone, prismUsed: true, portalCd: 0, hasHit: true, piercedIds: [], damage: a.damage, trail: [], life: 5, dead: false }));
             }
           }
 
+          // Crystals
           for (const c of crystals) {
             if (c.dead) continue;
             const cy = c.y + Math.sin(c.phase) * 7;
             if (Math.hypot(a.x - c.x, a.y - cy) <= c.r + 8) {
-              c.dead = true; a.hasHit = true; state.shotsHit += 1; sfx.prism();
+              c.dead = true; a.hasHit = true; state.shotsHit++; sfx.prism();
               if (c.kind === 'heal') { state.hp = Math.min(state.maxHp, state.hp + 1); addFloatText(c.x, cy - 12, '+1 HEART', '#f43f5e', 1.05); spawnParticles(c.x, cy, '#f43f5e', 16, 180, 3.5, 0.48); }
-              else { state.focusEnergy = state.focusMax; state.ammo.bounce += 1; addFloatText(c.x, cy - 12, 'FOCUS FULL +1', '#38bdf8', 1.0); spawnParticles(c.x, cy, '#38bdf8', 16, 180, 3.5, 0.48); }
+              else { state.focusEnergy = state.focusMax; state.ammo.shock += 1; state.ammo.bounce += 1; addFloatText(c.x, cy - 12, 'FOCUS + AMMO', '#38bdf8', 1.0); spawnParticles(c.x, cy, '#38bdf8', 16, 180, 3.5, 0.48); }
               syncHUD();
             }
           }
 
+          // Barrels
           for (const b of barrels) {
             if (!b.dead && Math.hypot(a.x - b.x, a.y - b.y) <= b.r + 6) {
-              b.dead = true; a.hasHit = true; a.dead = true; state.shotsHit += 1;
-              triggerExplosion(b.x, b.y, 140 * unit()); break;
+              b.dead = true; a.hasHit = true; if (a.type !== 'pierce') a.dead = true; state.shotsHit++;
+              trackMission('barrels', 1); triggerExplosion(b.x, b.y, 140 * unit()); break;
             }
           }
           if (a.dead) break;
 
+          // Intercept Enemy Arrows
           for (const ea of enemyArrows) {
             if (!ea.dead && Math.hypot(a.x - ea.x, a.y - ea.y) <= 22 * unit()) {
-              ea.dead = true; a.hasHit = true; state.shotsHit += 1; state.score += 220;
-              state.focusEnergy = Math.min(state.focusMax, state.focusEnergy + 22);
+              ea.dead = true; a.hasHit = true; state.shotsHit++; state.score += 240;
+              state.focusEnergy = Math.min(state.focusMax, state.focusEnergy + 24);
               addShockwave(ea.x, ea.y, 38, '#38bdf8'); spawnParticles(ea.x, ea.y, '#38bdf8', 14, 210, 3.2, 0.38);
-              addFloatText(ea.x, ea.y - 12, 'INTERCEPT! +220', '#38bdf8', 1.05);
-              sfx.hit(state.combo + 1, true); state.hitStop = 0.035; syncHUD();
+              addFloatText(ea.x, ea.y - 12, 'INTERCEPT! +240', '#38bdf8', 1.05);
+              sfx.hit(state.combo + 1, true); state.hitStop = 0.035;
+              unlockAch('intercept1'); trackMission('intercepts', 1); syncHUD();
             }
           }
 
+          // Targets
           for (const t of targets) {
-            if (t.dead) continue;
+            if (t.dead || a.piercedIds.includes(t.id)) continue;
             const d = Math.hypot(a.x - t.x, a.y - t.y);
-            if (t.shieldArc > 0 && d <= t.r + 16 && d >= t.r - 4) {
+            if (a.type !== 'pierce' && t.shieldArc > 0 && d <= t.r + 16 && d >= t.r - 4) {
               const hitAng = Math.atan2(a.y - t.y, a.x - t.x);
               if (Math.abs(angleDiff(hitAng, t.shieldAngle)) <= t.shieldArc * 0.52) {
                 if (a.type === 'blast') { a.dead = true; triggerExplosion(a.x, a.y, 130 * unit()); break; }
@@ -1690,11 +1680,13 @@
               }
             }
             if (d <= t.r + 5) {
-              a.hasHit = true; state.shotsHit += 1;
+              a.hasHit = true; state.shotsHit++; a.piercedIds.push(t.id);
               if (a.type === 'blast') { a.dead = true; triggerExplosion(a.x, a.y, 135 * unit()); break; }
-              const isBullseye = d <= t.r * 0.44, bounceBonus = a.bouncesDone > 0;
-              damageTarget(t, a.damage + (isBullseye ? 1 : 0) + (bounceBonus ? 1 : 0), isBullseye || bounceBonus, bounceBonus ? `BANK ×${a.bouncesDone}!` : (isBullseye ? 'BULLSEYE!' : ''));
-              a.dead = true; break;
+              const isBull = d <= t.r * 0.44, isBank = a.bouncesDone > 0;
+              if (isBank) { save.counters.bounces += 1; trackMission('bounces', 1); if (save.counters.bounces >= 3) unlockAch('bank3'); }
+              damageTarget(t, a.damage + (isBull ? 1 : 0) + (isBank ? 1 : 0), isBull || isBank, a.type === 'pierce' ? 'PIERCE!' : (isBank ? `BANK ×${a.bouncesDone}!` : (isBull ? 'BULLSEYE!' : '')));
+              if (a.type === 'shock') chainLightning(t);
+              if (a.type !== 'pierce') { a.dead = true; break; }
             }
           }
         }
@@ -1702,94 +1694,117 @@
       }
       arrows = arrows.filter(a => !a.dead);
 
+      // Enemy arrows
       for (const ea of enemyArrows) {
         if (ea.dead) continue;
         ea.life -= dt; ea.vy += gravity * 0.45 * dt; ea.x += ea.vx * dt; ea.y += ea.vy * dt;
         if (ea.life <= 0 || ea.y >= gy || ea.x < -60) { ea.dead = true; continue; }
-        if (Math.hypot(ea.x - archer.x, ea.y - (archer.y - 6)) <= 24 * unit()) { ea.dead = true; hurtPlayer(1); }
+        const distA = Math.hypot(ea.x - archer.x, ea.y - (archer.y - 6));
+        if (archer.shieldActive > 0 && distA <= 54 * unit()) {
+          ea.dead = true; sfx.shieldClang(); state.score += 150;
+          addShockwave(ea.x, ea.y, 34, '#38bdf8'); spawnParticles(ea.x, ea.y, '#38bdf8', 10, 180, 3, 0.35);
+          addFloatText(ea.x, ea.y - 12, 'BLOCKED! +150', '#38bdf8', 0.95); syncHUD(); continue;
+        }
+        if (distA <= 24 * unit()) { ea.dead = true; hurtPlayer(1); }
       }
       enemyArrows = enemyArrows.filter(ea => !ea.dead);
+
       stuckArrows.forEach(s => { s.life -= dt; }); stuckArrows = stuckArrows.filter(s => s.life > 0);
       particles.forEach(p => { p.life -= dt; p.vy += p.gravity * dt; p.x += p.vx * dt; p.y += p.vy * dt; }); particles = particles.filter(p => p.life > 0);
-      shockwaves.forEach(sw => { sw.life -= dt; const t = 1 - sw.life / sw.maxLife; sw.r = 8 + (sw.maxR - 8) * (1 - Math.pow(1 - t, 3)); }); shockwaves = shockwaves.filter(sw => sw.life > 0);
-      floatTexts.forEach(ft => { ft.life -= dtClamped; ft.y += ft.vy * dtClamped; ft.vy *= 0.94; }); floatTexts = floatTexts.filter(ft => ft.life > 0);
+      shockwaves.forEach(sw => { sw.life -= dt; sw.r = 8 + (sw.maxR - 8) * (1 - Math.pow(sw.life / sw.maxLife, 3)); }); shockwaves = shockwaves.filter(sw => sw.life > 0);
+      lightningArcs.forEach(l => { l.life -= dtC; }); lightningArcs = lightningArcs.filter(l => l.life > 0);
+      floatTexts.forEach(ft => { ft.life -= dtC; ft.y += ft.vy * dtC; ft.vy *= 0.94; }); floatTexts = floatTexts.filter(ft => ft.life > 0);
 
+      // Win / spawn
       if (state.screen === 'playing') {
-        const aliveTargets = targets.filter(t => !t.dead).length;
+        const alive = targets.filter(t => !t.dead && t.kind !== 'golden').length;
         if (state.mode === 'endless') {
           state.spawnTimer -= dt;
-          if (aliveTargets < 3 && state.spawnTimer <= 0) {
-            const wave = Math.floor(state.endlessKilled / 6) + 1;
-            spawnEndlessWave(Math.min(4, 2 + Math.floor(wave / 3)));
-            state.wind = (Math.random() * 2 - 1) * Math.min(220, 35 + wave * 24);
+          if (alive < 3 && state.spawnTimer <= 0) {
+            const wv = Math.floor(state.endlessKilled / 6) + 1;
+            spawnEndlessWave(Math.min(4, 2 + Math.floor(wv / 3)));
+            state.wind = (Math.random() * 2 - 1) * Math.min(240, 35 + wv * 22);
             state.spawnTimer = 1.1; syncHUD();
           }
-        } else if (aliveTargets === 0) {
+        } else if (alive === 0) {
           if (!state.stageEnding) { state.stageEnding = true; state.stageEndTimer = 0.72; }
-          else { state.stageEndTimer -= dtClamped; if (state.stageEndTimer <= 0) finishStageClear(); }
+          else { state.stageEndTimer -= dtC; if (state.stageEndTimer <= 0) finishStageClear(); }
         } else if (state.mode === 'trickshot' && state.arrowsLeft <= 0 && arrows.length === 0) {
           if (!state.stageEnding) { state.stageEnding = true; state.stageEndTimer = 0.65; }
-          else { state.stageEndTimer -= dtClamped; if (state.stageEndTimer <= 0) finishGameOver('Out of Arrows'); }
+          else { state.stageEndTimer -= dtC; if (state.stageEndTimer <= 0) finishGameOver('Out of Arrows'); }
         }
       }
     }
 
     // ==================== RENDER ====================
     function render() {
-      const gy = groundY();
+      const gy = groundY(), biome = getBiome(state.stage), skin = currentSkin();
+      const bowCol = skin.rainbow ? `hsl(${(state.time * 120) % 360}, 95%, 68%)` : skin.bow;
+
       ctx.save();
       if (state.shake > 0.2) ctx.translate((Math.random() * 2 - 1) * state.shake, (Math.random() * 2 - 1) * state.shake);
 
       // Sky
       const sky = ctx.createLinearGradient(0, 0, 0, gy);
-      if (isLight) { sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.5, '#7dd3fc'); sky.addColorStop(1, '#fef3c7'); }
-      else { sky.addColorStop(0, '#020617'); sky.addColorStop(0.52, '#0f172a'); sky.addColorStop(1, '#1e293b'); }
+      if (isLight) { sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.55, '#7dd3fc'); sky.addColorStop(1, '#fef3c7'); }
+      else { sky.addColorStop(0, biome.sky[0]); sky.addColorStop(0.55, biome.sky[1]); sky.addColorStop(1, biome.sky[2]); }
       ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
       // Celestial orb
-      const orbX = W * 0.78, orbY = H * 0.18;
-      const orbGrad = ctx.createRadialGradient(orbX, orbY, 10, orbX, orbY, 95);
-      if (isLight) { orbGrad.addColorStop(0, 'rgba(255,251,235,0.95)'); orbGrad.addColorStop(0.35, 'rgba(253,224,71,0.55)'); orbGrad.addColorStop(1, 'rgba(253,224,71,0)'); }
-      else { orbGrad.addColorStop(0, 'rgba(224,242,254,0.9)'); orbGrad.addColorStop(0.28, 'rgba(56,189,248,0.28)'); orbGrad.addColorStop(1, 'rgba(56,189,248,0)'); }
-      ctx.fillStyle = orbGrad; ctx.beginPath(); ctx.arc(orbX, orbY, 95, 0, Math.PI * 2); ctx.fill();
+      const ox = W * 0.78, oy = H * 0.18, og = ctx.createRadialGradient(ox, oy, 8, ox, oy, 98);
+      og.addColorStop(0, isLight ? 'rgba(255,251,235,0.95)' : 'rgba(241,245,249,0.92)');
+      og.addColorStop(0.32, isLight ? 'rgba(253,224,71,0.52)' : biome.orb);
+      og.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = og; ctx.beginPath(); ctx.arc(ox, oy, 98, 0, Math.PI * 2); ctx.fill();
 
-      if (!isLight) {
-        stars.forEach(s => {
-          ctx.fillStyle = `rgba(226,232,240,${(0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * s.s + s.p))).toFixed(2)})`;
-          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
-        });
-      }
+      // Biome ambient weather
+      ambientMotes.forEach(m => {
+        if (biome.weather === 'snow') { ctx.fillStyle = 'rgba(240,249,255,0.75)'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 1.1, 0, Math.PI * 2); ctx.fill(); }
+        else if (biome.weather === 'embers') { ctx.fillStyle = 'rgba(251,146,60,0.8)'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); }
+        else if (biome.weather === 'dust') { ctx.fillStyle = 'rgba(253,230,138,0.45)'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.9, 0, Math.PI * 2); ctx.fill(); }
+        else if (!isLight) { ctx.fillStyle = `rgba(226,232,240,${(0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * m.s + m.p))).toFixed(2)})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.75, 0, Math.PI * 2); ctx.fill(); }
+      });
 
-      const drawRidge = (color, amp, freq, yBase, offset) => {
-        ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H);
-        for (let x = 0; x <= W + 24; x += 24) ctx.lineTo(x, yBase + Math.sin(x * freq + offset) * amp + Math.cos(x * freq * 2.1 + offset) * (amp * 0.35));
+      const ridge = (col, amp, freq, yb, off) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+        for (let x = 0; x <= W + 24; x += 24) ctx.lineTo(x, yb + Math.sin(x * freq + off) * amp + Math.cos(x * freq * 2.1 + off) * amp * 0.35);
         ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
       };
-      if (isLight) { drawRidge('rgba(56,189,248,0.28)', 34, 0.0055, gy - 88, 1.2); drawRidge('rgba(14,116,144,0.26)', 24, 0.009, gy - 44, 3.1); }
-      else { drawRidge('rgba(30,41,59,0.75)', 42, 0.0052, gy - 92, 0.8); drawRidge('rgba(15,23,42,0.92)', 26, 0.0095, gy - 42, 2.7); }
+      ridge(isLight ? 'rgba(56,189,248,0.28)' : biome.ridge1, 38, 0.0054, gy - 88, 1.0);
+      ridge(isLight ? 'rgba(14,116,144,0.24)' : biome.ridge2, 24, 0.0092, gy - 42, 2.8);
 
       // Wind streaks
       ctx.lineCap = 'round';
       windMotes.forEach(m => {
-        const dir = state.wind >= 0 ? 1 : -1;
-        const mag = Math.min(1, 0.25 + Math.abs(state.wind) / 180);
-        ctx.strokeStyle = isLight ? `rgba(255,255,255,${m.alpha * mag})` : `rgba(125,211,252,${m.alpha * mag})`;
+        const dir = state.wind >= 0 ? 1 : -1, mag = Math.min(1, 0.25 + Math.abs(state.wind) / 180);
+        ctx.strokeStyle = isLight ? `rgba(255,255,255,${m.alpha * mag})` : `rgba(186,230,253,${m.alpha * mag})`;
         ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + dir * m.len * mag, m.y); ctx.stroke();
       });
 
       // Ground
-      const gGrad = ctx.createLinearGradient(0, gy, 0, H);
-      gGrad.addColorStop(0, isLight ? '#334155' : '#0f172a'); gGrad.addColorStop(1, isLight ? '#0f172a' : '#020617');
-      ctx.fillStyle = gGrad; ctx.fillRect(0, gy, W, H - gy);
-      const skin = currentSkin();
-      ctx.strokeStyle = skin.bow; ctx.globalAlpha = 0.45; ctx.lineWidth = 2;
+      const gg = ctx.createLinearGradient(0, gy, 0, H); gg.addColorStop(0, isLight ? '#334155' : '#0f172a'); gg.addColorStop(1, '#020617');
+      ctx.fillStyle = gg; ctx.fillRect(0, gy, W, H - gy);
+      ctx.strokeStyle = bowCol; ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); ctx.globalAlpha = 1;
 
-      // Tunnels
+      // Gravity Wells
+      gravWells.forEach(g => {
+        ctx.save(); ctx.translate(g.x, g.y);
+        const vg = ctx.createRadialGradient(0, 0, 6, 0, 0, g.r * 1.4);
+        vg.addColorStop(0, 'rgba(15,23,42,0.95)'); vg.addColorStop(0.32, 'rgba(147,51,234,0.45)'); vg.addColorStop(1, 'rgba(147,51,234,0)');
+        ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(0, 0, g.r * 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(216,180,254,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+        ctx.rotate(g.phase * 0.5); ctx.beginPath(); ctx.arc(0, 0, g.r * 0.58, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#09031c'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+
+      // Wind Tunnels
       tunnels.forEach(tn => {
-        const grad = ctx.createLinearGradient(tn.x, tn.y + tn.h, tn.x, tn.y);
-        grad.addColorStop(0, 'rgba(56,189,248,0.06)'); grad.addColorStop(0.5, 'rgba(56,189,248,0.22)'); grad.addColorStop(1, 'rgba(56,189,248,0.06)');
-        ctx.fillStyle = grad; ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.lineWidth = 1.5;
+        const tg = ctx.createLinearGradient(tn.x, tn.y + tn.h, tn.x, tn.y);
+        tg.addColorStop(0, 'rgba(56,189,248,0.06)'); tg.addColorStop(0.5, 'rgba(56,189,248,0.22)'); tg.addColorStop(1, 'rgba(56,189,248,0.06)');
+        ctx.fillStyle = tg; ctx.strokeStyle = 'rgba(56,189,248,0.5)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.roundRect(tn.x, tn.y, tn.w, tn.h, 12); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = 'rgba(186,230,253,0.75)'; ctx.lineWidth = 2;
         const cx = tn.x + tn.w / 2;
@@ -1799,25 +1814,41 @@
         }
       });
 
+      // Portals
+      portals.forEach(po => {
+        const drawGate = (x, y, col, inner) => {
+          ctx.save(); ctx.translate(x, y);
+          ctx.shadowColor = col; ctx.shadowBlur = 18;
+          ctx.strokeStyle = col; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.ellipse(0, 0, po.r * 0.56, po.r, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = inner; ctx.beginPath(); ctx.ellipse(0, 0, po.r * 0.44, po.r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        };
+        drawGate(po.ax, po.ay, '#38bdf8', 'rgba(14,165,233,0.28)');
+        drawGate(po.bx, po.by, '#fb923c', 'rgba(249,115,22,0.28)');
+      });
+
       // Walls
       walls.forEach(w => {
+        if (w.broken) return;
         ctx.save(); ctx.lineCap = 'round';
-        if (w.reflective) { ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 12; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; }
+        if (w.kind === 'reflect') { ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 12; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; }
+        else if (w.kind === 'glass') { ctx.shadowColor = '#bae6fd'; ctx.shadowBlur = 10; ctx.strokeStyle = 'rgba(186,230,253,0.68)'; ctx.lineWidth = 7; }
         else { ctx.strokeStyle = isLight ? '#475569' : '#334155'; ctx.lineWidth = 10; }
         ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke();
-        ctx.shadowBlur = 0; ctx.strokeStyle = w.reflective ? '#fef9c3' : '#64748b'; ctx.lineWidth = 2.5;
+        ctx.shadowBlur = 0; ctx.strokeStyle = w.kind === 'reflect' ? '#fef9c3' : (w.kind === 'glass' ? '#e0f2fe' : '#64748b'); ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke(); ctx.restore();
       });
 
       // Prisms
       prisms.forEach(p => {
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle); const s = 1 + p.pulse * 0.25; ctx.scale(s, s);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle); ctx.scale(1 + p.pulse * 0.25, 1 + p.pulse * 0.25);
         ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 18; ctx.fillStyle = 'rgba(216,180,254,0.28)'; ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(p.r * 0.78, 0); ctx.lineTo(0, p.r); ctx.lineTo(-p.r * 0.78, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fae8ff'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       });
 
-      // Crystals
+      // Crystals & Barrels
       crystals.forEach(c => {
         if (c.dead) return;
         const cy = c.y + Math.sin(c.phase) * 7, col = c.kind === 'heal' ? '#f43f5e' : '#38bdf8';
@@ -1826,15 +1857,12 @@
         ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(c.kind === 'heal' ? '♥' : '⚡', 0, 1); ctx.restore();
       });
-
-      // Barrels
       barrels.forEach(b => {
         if (b.dead) return;
         ctx.save(); ctx.translate(b.x, b.y); const r = b.r;
         ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10; ctx.fillStyle = '#dc2626';
         ctx.beginPath(); ctx.roundRect(-r * 0.78, -r, r * 1.56, r * 2, 6); ctx.fill();
-        ctx.shadowBlur = 0; ctx.fillStyle = '#fca5a5';
-        ctx.fillRect(-r * 0.78, -r * 0.4, r * 1.56, r * 0.26); ctx.fillRect(-r * 0.78, r * 0.14, r * 1.56, r * 0.26);
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fca5a5'; ctx.fillRect(-r * 0.78, -r * 0.4, r * 1.56, r * 0.26); ctx.fillRect(-r * 0.78, r * 0.14, r * 1.56, r * 0.26);
         ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(7, 0); ctx.lineTo(0, 7); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill(); ctx.restore();
       });
 
@@ -1846,37 +1874,37 @@
           ctx.strokeStyle = `rgba(239,68,68,${0.35 + t.telegraph * 0.6})`; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(0, 0, t.r + 6 + (1 - t.telegraph) * 20, 0, Math.PI * 2); ctx.stroke();
         }
-        const flash = t.hitFlash > 0;
-        if (t.kind === 'boss') {
-          ctx.shadowColor = '#f97316'; ctx.shadowBlur = 22;
-          ctx.fillStyle = flash ? '#fff' : '#1e293b'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4;
+        if (t.stunTimer > 0) { ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(0, 0, t.r + 9, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+        const fl = t.hitFlash > 0;
+        if (t.kind === 'golden') {
+          ctx.shadowColor = '#fde047'; ctx.shadowBlur = 22; ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#fef9c3'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(0, -t.r); ctx.lineTo(t.r * 1.15, 0); ctx.lineTo(0, t.r); ctx.lineTo(-t.r * 1.15, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.shadowBlur = 0; ctx.fillStyle = '#78350f'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', 0, 1);
+        } else if (t.kind === 'boss') {
+          ctx.shadowColor = t.enraged ? '#ef4444' : '#f97316'; ctx.shadowBlur = t.enraged ? 30 : 20;
+          ctx.fillStyle = fl ? '#fff' : '#1e293b'; ctx.strokeStyle = t.enraged ? '#ef4444' : '#f97316'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.save(); ctx.rotate(-state.time * 0.8);
-          for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.fillStyle = '#475569'; ctx.fillRect(t.r * 0.72, -6, t.r * 0.34, 12); }
+          ctx.save(); ctx.rotate(-state.time * (t.enraged ? 1.5 : 0.85));
+          for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.fillStyle = t.enraged ? '#991b1b' : '#475569'; ctx.fillRect(t.r * 0.72, -6, t.r * 0.34, 12); }
           ctx.restore();
           const cg = ctx.createRadialGradient(0, 0, 4, 0, 0, t.r * 0.48);
           cg.addColorStop(0, '#fef08a'); cg.addColorStop(0.5, '#ef4444'); cg.addColorStop(1, '#7f1d1d');
           ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, t.r * 0.46, 0, Math.PI * 2); ctx.fill();
         } else if (t.kind === 'turret') {
-          ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.fillStyle = flash ? '#fff' : '#334155'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+          ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 12; ctx.fillStyle = fl ? '#fff' : '#334155'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.roundRect(-t.r * 0.9, -t.r * 0.9, t.r * 1.8, t.r * 1.8, 10); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, t.r * 0.42, 0, Math.PI * 2); ctx.fill();
         } else if (t.kind === 'drone') {
           ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12; ctx.fillStyle = '#334155'; ctx.fillRect(-t.r * 1.25, -4, t.r * 2.5, 8);
-          ctx.fillStyle = flash ? '#fff' : '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.fillStyle = fl ? '#fff' : '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(0, 0, t.r * 0.65, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, t.r * 0.38, 0, Math.PI * 2); ctx.fill();
         } else {
-          ['#ef4444', '#f8fafc', '#ef4444', '#fbbf24'].forEach((col, i) => {
-            ctx.fillStyle = flash ? '#fff' : col; ctx.beginPath(); ctx.arc(0, 0, t.r * [1, 0.74, 0.5, 0.28][i], 0, Math.PI * 2); ctx.fill();
-          });
+          ['#ef4444', '#f8fafc', '#ef4444', '#fbbf24'].forEach((col, i) => { ctx.fillStyle = fl ? '#fff' : col; ctx.beginPath(); ctx.arc(0, 0, t.r * [1, 0.74, 0.5, 0.28][i], 0, Math.PI * 2); ctx.fill(); });
         }
         if (t.kind !== 'boss' && t.maxHp > 1) {
-          for (let i = 0; i < t.maxHp; i++) {
-            ctx.fillStyle = i < t.hp ? '#fbbf24' : 'rgba(15,23,42,0.7)';
-            ctx.beginPath(); ctx.arc((i - (t.maxHp - 1) / 2) * 10, -t.r - 10, 3.5, 0, Math.PI * 2); ctx.fill();
-          }
+          for (let i = 0; i < t.maxHp; i++) { ctx.fillStyle = i < t.hp ? '#fbbf24' : 'rgba(15,23,42,0.7)'; ctx.beginPath(); ctx.arc((i - (t.maxHp - 1) / 2) * 10, -t.r - 10, 3.5, 0, Math.PI * 2); ctx.fill(); }
         }
         if (t.shieldArc > 0) {
           ctx.shadowColor = '#60a5fa'; ctx.shadowBlur = 14; ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 6; ctx.lineCap = 'round';
@@ -1885,47 +1913,55 @@
         ctx.restore();
       });
 
-      // Archer
+      // Archer + Active Deflect Shield
       ctx.save();
       const ax = archer.x, ay = archer.y;
-      ctx.fillStyle = isLight ? '#1e293b' : '#0f172a'; ctx.strokeStyle = skin.bow; ctx.lineWidth = 2;
+      if (archer.shieldActive > 0) {
+        ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 22; ctx.strokeStyle = 'rgba(56,189,248,0.85)'; ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ax, ay - 6, 48 * unit(), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      ctx.fillStyle = isLight ? '#1e293b' : '#0f172a'; ctx.strokeStyle = bowCol; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(ax - 32, gy); ctx.lineTo(ax - 22, ay + 24); ctx.lineTo(ax + 22, ay + 24); ctx.lineTo(ax + 32, gy); ctx.closePath(); ctx.fill(); ctx.stroke();
       const cw = Math.sin(archer.capePhase) * 8;
-      ctx.fillStyle = skin.trail; ctx.globalAlpha = 0.72;
+      ctx.fillStyle = state.fever ? '#f97316' : skin.trail; ctx.globalAlpha = 0.78;
       ctx.beginPath(); ctx.moveTo(ax - 6, ay - 14); ctx.quadraticCurveTo(ax - 28, ay + 4 + cw, ax - 36, ay + 22 + cw * 0.6); ctx.lineTo(ax - 12, ay + 18); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = isLight ? '#0f172a' : '#e2e8f0';
-      ctx.beginPath(); ctx.roundRect(ax - 7, ay - 16, 14, 28, 6); ctx.fill();
+      ctx.fillStyle = isLight ? '#0f172a' : '#e2e8f0'; ctx.beginPath(); ctx.roundRect(ax - 7, ay - 16, 14, 28, 6); ctx.fill();
       ctx.beginPath(); ctx.arc(ax, ay - 26, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = skin.bow; ctx.fillRect(ax + 2, ay - 28, 6, 3);
+      ctx.fillStyle = bowCol; ctx.fillRect(ax + 2, ay - 28, 6, 3);
       ctx.strokeStyle = isLight ? '#0f172a' : '#e2e8f0'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(ax - 4, ay + 11); ctx.lineTo(ax - 10, ay + 24); ctx.moveTo(ax + 4, ay + 11); ctx.lineTo(ax + 10, ay + 24); ctx.stroke();
       ctx.translate(ax, ay - 6); ctx.rotate(archer.angle);
-      const drawAmt = archer.draw * 16, bowX = 16 - archer.recoil * 5;
+      const da = archer.draw * 16, bx = 16 - archer.recoil * 5;
       ctx.strokeStyle = skin.string; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(bowX - 4, -26); ctx.lineTo(bowX - 6 - drawAmt, 0); ctx.lineTo(bowX - 4, 26); ctx.stroke();
-      ctx.shadowColor = skin.bow; ctx.shadowBlur = 12; ctx.strokeStyle = skin.bow; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(bowX - 4, -26); ctx.quadraticCurveTo(bowX + 18 - drawAmt * 0.28, 0, bowX - 4, 26); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.moveTo(bx - 4, -26); ctx.lineTo(bx - 6 - da, 0); ctx.lineTo(bx - 4, 26); ctx.stroke();
+      ctx.shadowColor = state.fever ? '#f97316' : bowCol; ctx.shadowBlur = state.fever ? 22 : 12; ctx.strokeStyle = state.fever ? '#fbbf24' : bowCol; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(bx - 4, -26); ctx.quadraticCurveTo(bx + 18 - da * 0.28, 0, bx - 4, 26); ctx.stroke(); ctx.shadowBlur = 0;
       if (state.screen === 'playing' && (state.mode !== 'trickshot' || state.arrowsLeft > 0)) {
-        const aCol = state.selectedArrow === 'blast' ? '#fb7185' : state.selectedArrow === 'bounce' ? '#fbbf24' : state.selectedArrow === 'split' ? '#a78bfa' : '#f8fafc';
-        ctx.strokeStyle = aCol; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(bowX - 6 - drawAmt, 0); ctx.lineTo(bowX + 26 - drawAmt * 0.4, 0); ctx.stroke();
-        ctx.fillStyle = aCol; ctx.beginPath(); ctx.moveTo(bowX + 32 - drawAmt * 0.4, 0); ctx.lineTo(bowX + 23 - drawAmt * 0.4, -4); ctx.lineTo(bowX + 23 - drawAmt * 0.4, 4); ctx.closePath(); ctx.fill();
+        const ac = state.selectedArrow === 'blast' ? '#fb7185' : state.selectedArrow === 'bounce' ? '#fbbf24' : state.selectedArrow === 'split' ? '#a78bfa' : state.selectedArrow === 'pierce' ? '#2dd4bf' : state.selectedArrow === 'shock' ? '#60a5fa' : '#f8fafc';
+        ctx.strokeStyle = ac; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(bx - 6 - da, 0); ctx.lineTo(bx + 26 - da * 0.4, 0); ctx.stroke();
+        ctx.fillStyle = ac; ctx.beginPath(); ctx.moveTo(bx + 32 - da * 0.4, 0); ctx.lineTo(bx + 23 - da * 0.4, -4); ctx.lineTo(bx + 23 - da * 0.4, 4); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
 
-      // Aim Trajectory
+      // Trajectory preview (simulates Wind, Wind Tunnels, Gravity Wells & Wall bounce!)
       if (drag.active && archer.draw >= 0.08) {
         const spd = getMaxLaunchSpeed() * archer.draw;
         let px = archer.x + Math.cos(archer.angle) * 28, py = archer.y - 6 + Math.sin(archer.angle) * 28;
         let vx = Math.cos(archer.angle) * spd, vy = Math.sin(archer.angle) * spd;
-        const g = getGravity(), dots = 15 + (save.upgrades.crit || 0) * 3, step = 0.042;
-        const col = state.selectedArrow === 'blast' ? '#fb7185' : state.selectedArrow === 'bounce' ? '#fbbf24' : state.selectedArrow === 'split' ? '#a78bfa' : skin.bow;
+        const g = state.selectedArrow === 'pierce' ? getGravity() * 0.12 : getGravity();
+        const dots = 19 + (save.upgrades.crit || 0) * 3, step = 0.036;
+        const col = state.selectedArrow === 'blast' ? '#fb7185' : state.selectedArrow === 'bounce' ? '#fbbf24' : state.selectedArrow === 'split' ? '#a78bfa' : state.selectedArrow === 'pierce' ? '#2dd4bf' : state.selectedArrow === 'shock' ? '#60a5fa' : bowCol;
         ctx.save();
         for (let i = 1; i <= dots; i++) {
+          for (const tn of tunnels) { if (px >= tn.x && px <= tn.x + tn.w && py >= tn.y && py <= tn.y + tn.h) { vx += tn.fx * step * 2.8; vy += tn.fy * step * 2.8; } }
+          for (const gw of gravWells) {
+            const dx = gw.x - px, dy = gw.y - py, d = Math.hypot(dx, dy);
+            if (d > 14 && d < gw.r * 1.85) { const pull = (gw.strength * 240) / Math.max(600, d * d); vx += (dx / d) * pull * step * 8; vy += (dy / d) * pull * step * 8; }
+          }
           vx += state.wind * step; vy += g * step; px += vx * step; py += vy * step;
           if (py > gy) break;
-          ctx.fillStyle = col; ctx.globalAlpha = (1 - i / (dots + 2)) * 0.85;
-          ctx.beginPath(); ctx.arc(px, py, 3.6 - (i / dots) * 1.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = col; ctx.globalAlpha = (1 - i / (dots + 2)) * 0.88;
+          ctx.beginPath(); ctx.arc(px, py, 3.6 - (i / dots) * 1.5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(drag.startX, drag.startY); ctx.lineTo(drag.currX, drag.currY); ctx.stroke(); ctx.setLineDash([]);
@@ -1935,23 +1971,19 @@
         ctx.restore();
       }
 
-      // Arrows
-      stuckArrows.forEach(s => {
-        ctx.save(); ctx.globalAlpha = Math.min(1, s.life * 0.45); ctx.translate(s.x, s.y); ctx.rotate(s.angle);
-        ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(0, 0); ctx.stroke(); ctx.restore();
-      });
+      // Arrows & Lightning
+      stuckArrows.forEach(s => { ctx.save(); ctx.globalAlpha = Math.min(1, s.life * 0.45); ctx.translate(s.x, s.y); ctx.rotate(s.angle); ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(0, 0); ctx.stroke(); ctx.restore(); });
       arrows.forEach(a => {
         if (a.trail.length > 1) {
           ctx.save(); ctx.lineCap = 'round';
           for (let i = 1; i < a.trail.length; i++) {
-            const frac = i / a.trail.length;
-            ctx.strokeStyle = a.color; ctx.globalAlpha = frac * 0.65; ctx.lineWidth = frac * 4.5;
+            const f = i / a.trail.length; ctx.strokeStyle = a.color; ctx.globalAlpha = f * 0.7; ctx.lineWidth = f * (a.type === 'pierce' ? 6 : 4.5);
             ctx.beginPath(); ctx.moveTo(a.trail[i - 1].x, a.trail[i - 1].y); ctx.lineTo(a.trail[i].x, a.trail[i].y); ctx.stroke();
           }
           ctx.restore();
         }
         ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(a.vy, a.vx));
-        ctx.shadowColor = a.color; ctx.shadowBlur = 10; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.6;
+        ctx.shadowColor = a.color; ctx.shadowBlur = 12; ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(2, 0); ctx.stroke();
         ctx.fillStyle = a.color; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-1, -4.5); ctx.lineTo(-1, 4.5); ctx.closePath(); ctx.fill(); ctx.restore();
       });
@@ -1961,114 +1993,111 @@
         ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(4, 0); ctx.stroke();
         ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(0, -5); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill(); ctx.restore();
       });
+      lightningArcs.forEach(l => {
+        ctx.save(); ctx.globalAlpha = l.life / l.maxLife; ctx.strokeStyle = '#93c5fd'; ctx.shadowColor = '#3b82f6'; ctx.shadowBlur = 14; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(l.x1, l.y1);
+        for (let i = 1; i <= 5; i++) {
+          const t = i / 6; ctx.lineTo(l.x1 + (l.x2 - l.x1) * t + (Math.random() - 0.5) * 28, l.y1 + (l.y2 - l.y1) * t + (Math.random() - 0.5) * 28);
+        }
+        ctx.lineTo(l.x2, l.y2); ctx.stroke(); ctx.restore();
+      });
 
-      // FX
-      shockwaves.forEach(sw => {
-        const a = Math.max(0, sw.life / sw.maxLife);
-        ctx.save(); ctx.strokeStyle = sw.color; ctx.globalAlpha = a * 0.8; ctx.lineWidth = 2 + a * 5;
-        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      });
-      particles.forEach(p => {
-        const a = Math.max(0, p.life / p.maxLife);
-        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * a), 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      });
-      floatTexts.forEach(ft => {
-        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / ft.maxLife * 1.4));
-        ctx.font = `900 ${Math.round(14 * ft.scale)}px ui-sans-serif, system-ui, sans-serif`; ctx.textAlign = 'center';
-        ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(2,6,23,0.75)'; ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
-      });
+      shockwaves.forEach(sw => { const a = Math.max(0, sw.life / sw.maxLife); ctx.save(); ctx.strokeStyle = sw.color; ctx.globalAlpha = a * 0.8; ctx.lineWidth = 2 + a * 5; ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
+      particles.forEach(p => { const a = Math.max(0, p.life / p.maxLife); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * a), 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+      floatTexts.forEach(ft => { ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / ft.maxLife * 1.4)); ctx.font = `900 ${Math.round(14 * ft.scale)}px ui-sans-serif, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(2,6,23,0.78)'; ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
       ctx.restore();
     }
 
     // ==================== INPUT ====================
-    function getPos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    const getPos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     canvas.addEventListener('pointerdown', (e) => {
       if (state.screen !== 'playing' || e.button === 2) return;
       if (state.mode === 'trickshot' && state.arrowsLeft <= 0) return;
-      sfx.init();
-      const pos = getPos(e);
-      drag.active = true; drag.pointerId = e.pointerId;
-      drag.startX = pos.x; drag.startY = pos.y; drag.currX = pos.x; drag.currY = pos.y; archer.draw = 0;
+      sfx.init(); const pos = getPos(e);
+      drag.active = true; drag.pointerId = e.pointerId; drag.startX = pos.x; drag.startY = pos.y; drag.currX = pos.x; drag.currY = pos.y; archer.draw = 0;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!drag.active || e.pointerId !== drag.pointerId) return;
       const pos = getPos(e); drag.currX = pos.x; drag.currY = pos.y;
-      const dx = drag.startX - drag.currX, dy = drag.startY - drag.currY;
-      const maxPull = Math.min(175, Math.max(92, W * 0.19)), dist = Math.hypot(dx, dy);
-      if (dist > 6) {
-        archer.angle = Math.max(-1.42, Math.min(0.68, Math.atan2(dy, dx)));
-        if (dx < -15) archer.angle = dy >= 0 ? 0.68 : -1.42;
-        archer.draw = Math.min(1, dist / maxPull);
-      } else archer.draw = 0;
+      const dx = drag.startX - drag.currX, dy = drag.startY - drag.currY, maxPull = Math.min(175, Math.max(92, W * 0.19)), d = Math.hypot(dx, dy);
+      if (d > 6) { archer.angle = Math.max(-1.42, Math.min(0.68, Math.atan2(dy, dx))); if (dx < -15) archer.angle = dy >= 0 ? 0.68 : -1.42; archer.draw = Math.min(1, d / maxPull); }
+      else archer.draw = 0;
     });
-    function releaseDrag(e) {
+    const releaseDrag = (e) => {
       if (!drag.active || (e && e.pointerId !== drag.pointerId)) return;
       const p = archer.draw; drag.active = false; archer.draw = 0;
       if (p >= 0.14 && state.screen === 'playing') fireArrow(archer.angle, p);
-    }
+    };
     canvas.addEventListener('pointerup', releaseDrag);
     canvas.addEventListener('pointercancel', releaseDrag);
     canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); drag.active = false; archer.draw = 0; });
 
-    document.querySelectorAll('.arrow-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const type = btn.dataset.arrow;
-        if (state.ammo[type] > 0 || state.ammo[type] === Infinity) { state.selectedArrow = type; sfx.bounce(); syncHUD(); }
-      });
-    });
+    document.querySelectorAll('.arrow-btn').forEach(btn => btn.addEventListener('click', () => {
+      const t = btn.dataset.arrow;
+      if (state.ammo[t] > 0 || state.ammo[t] === Infinity) { state.selectedArrow = t; sfx.bounce(); syncHUD(); }
+    }));
 
     let focusHold = false;
-    focusBtn.addEventListener('pointerdown', (e) => {
-      e.stopPropagation(); sfx.init(); focusHold = true;
-      if (state.screen === 'playing' && state.focusEnergy > 8) { state.focusActive = true; sfx.focusStart(); buzz(12); }
-    });
+    focusBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); sfx.init(); focusHold = true; if (state.screen === 'playing' && state.focusEnergy > 8) { state.focusActive = true; sfx.focusStart(); buzz(12); } });
     window.addEventListener('pointerup', () => { if (focusHold) { focusHold = false; state.focusActive = false; } });
     window.addEventListener('pointercancel', () => { if (focusHold) { focusHold = false; state.focusActive = false; } });
+    shieldBtn.addEventListener('click', activateShield);
 
     window.addEventListener('keydown', (e) => {
       if (state.screen !== 'playing') return;
-      if (e.key === '1') { state.selectedArrow = 'steel'; syncHUD(); }
-      else if (e.key === '2' && state.ammo.split > 0) { state.selectedArrow = 'split'; syncHUD(); }
-      else if (e.key === '3' && state.ammo.blast > 0) { state.selectedArrow = 'blast'; syncHUD(); }
-      else if (e.key === '4' && state.ammo.bounce > 0) { state.selectedArrow = 'bounce'; syncHUD(); }
+      const map = { '1': 'steel', '2': 'split', '3': 'blast', '4': 'bounce', '5': 'pierce', '6': 'shock' };
+      if (map[e.key] && (state.ammo[map[e.key]] > 0 || state.ammo[map[e.key]] === Infinity)) { state.selectedArrow = map[e.key]; syncHUD(); }
       else if (e.code === 'Space') { e.preventDefault(); if (!state.focusActive && state.focusEnergy > 8) { state.focusActive = true; sfx.focusStart(); } }
+      else if (e.key === 'e' || e.key === 'E') activateShield();
       else if (e.key === 'Escape' || e.key === 'p') openPause();
     });
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') state.focusActive = false; });
 
+    // Menu buttons
     document.querySelectorAll('[data-start-mode]').forEach(btn => btn.addEventListener('click', () => startMode(btn.dataset.startMode, 1)));
+    document.querySelectorAll('[data-lvl-tab]').forEach(btn => btn.addEventListener('click', () => openLevels(btn.dataset.lvlTab)));
+    $('openLevelsBtn').addEventListener('click', () => openLevels('campaign'));
+    $('closeLevelsBtn').addEventListener('click', () => levelsOverlay.classList.add('hidden'));
+    $('openMissionsBtn').addEventListener('click', openMissions);
+    $('closeMissionsBtn').addEventListener('click', () => missionsOverlay.classList.add('hidden'));
+    $('openTrophiesBtn').addEventListener('click', openTrophies);
+    $('closeTrophiesBtn').addEventListener('click', () => trophiesOverlay.classList.add('hidden'));
     $('openArmoryBtn').addEventListener('click', openArmory);
     $('closeArmoryBtn').addEventListener('click', () => armoryOverlay.classList.add('hidden'));
-    pauseBtn.addEventListener('click', openPause);
-    muteBtn.addEventListener('click', () => {
+    $('dailyGiftBtn').addEventListener('click', () => {
+      if (save.dailyDate === todayKey()) return;
+      save.dailyStreak = (save.dailyStreak % 7) + 1;
+      const amt = 75 + save.dailyStreak * 25;
+      save.coins += amt; save.dailyDate = todayKey(); persistSave();
+      sfx.victory(); buzz([20, 30, 20]);
+      spawnParticles(W * 0.5, H * 0.4, '#fbbf24', 24, 280, 4, 0.7);
+      syncMenuBadges();
+    });
+    $('pauseBtn').addEventListener('click', openPause);
+    $('muteBtn').addEventListener('click', () => {
       sfx.muted = !sfx.muted;
-      soundOnIcon.classList.toggle('hidden', sfx.muted);
-      soundOffIcon.classList.toggle('hidden', !sfx.muted);
+      $('soundOnIcon').classList.toggle('hidden', sfx.muted);
+      $('soundOffIcon').classList.toggle('hidden', !sfx.muted);
     });
 
-    // ==================== MAIN LOOP ====================
+    // ==================== LOOP ====================
     let lastTs = performance.now();
     function loop(now) {
-      const dt = (now - lastTs) / 1000;
-      lastTs = now;
-      update(dt);
-      render();
-      if (state.screen === 'playing') focusFill.style.width = `${Math.max(0, Math.min(100, (state.focusEnergy / state.focusMax) * 100))}%`;
+      update((now - lastTs) / 1000); lastTs = now; render();
+      if (state.screen === 'playing') {
+        focusFill.style.width = `${Math.max(0, Math.min(100, (state.focusEnergy / state.focusMax) * 100))}%`;
+        shieldCd.textContent = archer.shieldCooldown > 0 ? `${Math.ceil(archer.shieldCooldown)}s` : 'RDY';
+        shieldBtn.style.opacity = archer.shieldCooldown > 0 ? '0.55' : '1';
+      }
       requestAnimationFrame(loop);
     }
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-
     window.addEventListener('resize', resize);
-    resize();
-    initAmbient();
-    returnToMenu();
-    requestAnimationFrame(loop);
+    resize(); initAmbient(); returnToMenu(); requestAnimationFrame(loop);
   })();
   </script>
 </body>

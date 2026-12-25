@@ -1,11 +1,12 @@
-# ASTRA ARROW — Vortex Edition
+# ASTRA ARROW — Vortex Evolution v2
 
-A fast, zero-dependency, mobile-first physics archery & tactical arrow game built as an installable PWA.
+An advanced, zero-dependency, mobile-first physics archery & tactical arrow PWA built for Android & desktop browsers.
 
-## Features
-- **3 Game Modes:** Campaign (Waves & Bosses every 3rd stage), Trickshot Arena (6 physics puzzles), Endless Survival
-- **4 Arrow Types:** Steel (∞), ×3 Fan Split, Blast (Explosive AoE), Bounce (Ricochet ×4)
-- **Slow-Mo Focus:** Bullet-time energy bar for precision mid-air shots & intercepting enemy arrows
-- **Physics Arena:** Dynamic wind, angled reflective steel walls, splitter prisms, updraft wind tunnels, explosive barrels & healing/focus crystals
-- **Armory & Skins:** Upgradeable bow stats and 4 glowing bow skins saved in `localStorage`
-- **Mobile Ready:** Drag-to-aim slingshot touch controls, haptic feedback, light/dark theme toggle, offline service worker, and Android Add to Home Screen support
+## What's New in v2
+- **30 Campaign Stages across 5 Biomes:** Neon Horizon, Solar Dunes, Frost Citadel (snow), Crimson Caldera (embers), and Astral Void (nebula)
+- **6 Unique Boss Battles:** Iron Citadel, Sandstorm Colossus, Cryo Warden, Magma Overlord, Plasma Hydra, and Vortex Sovereign — with **Enraged Phase 2** at 50% HP
+- **20 Trickshot Arena Puzzles:** Featuring Portals, Gravity Wells, Glass Barriers, Wind Tunnels, Prisms, Ricochet Banks, Laser Pierce, and Storm Chain shots
+- **6 Tactical Arrow Types:** Steel (`∞`), ×3 Fan, Blast (AoE), Bounce (Ricochet ×4), Laser (Pierce shields & walls), and Storm (Chain Lightning stun)
+- **Warp Portals & Gravity Wells:** Momentum-preserving blue/orange teleporters and curved orbital black-hole trajectories (accurately simulated in the dotted aim line!)
+- **Active Deflect Shield (`E` / 🛡 button):** Block incoming enemy bolts for bonus points
+- **Retention & Progression:** Golden Drones, **Fever ×2 Mode** (at ×5 combo), **Daily Gift Streak**, **Daily Missions**, **12 Unlockable Trophies**, **6 Armory Upgrades**, **6 Bow Skins** (including animated Prismatic Mythic!), and **Level Select Map** with 3-star ratings
