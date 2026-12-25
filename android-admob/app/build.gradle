@@ -16,7 +16,7 @@ android {
         // Publisher ID: pub-8667370628008157
         // Replace these Google official TEST IDs with your real AdMob IDs from admob.google.com:
         manifestPlaceholders = [
-            ADMOB_APP_ID: project.findProperty("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"
+            ADMOB_APP_ID: project.findProperty("ADMOB_APP_ID") ?: "ca-app-pub-8667370628008157~5212063996"
         ]
         buildConfigField "String", "BANNER_AD_UNIT_ID", "\"${project.findProperty('ADMOB_BANNER_ID') ?: 'ca-app-pub-8667370628008157/3222682134'}\""
         buildConfigField "String", "INTERSTITIAL_AD_UNIT_ID", "\"${project.findProperty('ADMOB_INTERSTITIAL_ID') ?: 'ca-app-pub-3940256099942544/1033173712'}\""
