@@ -1,3 +1,5 @@
 android/build/
+android-admob/.gradle/
+android-admob/app/build/
 *.idsig
 *.keystore
