@@ -10,8 +10,8 @@ android {
         applicationId "com.astraarrow.vortex"
         minSdk 24
         targetSdk 35
-        versionCode 44
-        versionName "4.4.0"
+        versionCode 45
+        versionName "4.5.0"
 
         // All real AdMob IDs configured for publisher pub-8667370628008157
         manifestPlaceholders = [

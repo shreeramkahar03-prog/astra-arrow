@@ -383,7 +383,7 @@
       <div class="glass-panel modal-card">
         <div class="menu-head">
           <div>
-            <div class="badge"><span class="badge-dot"></span>Vortex Apex v4.4</div>
+            <div class="badge"><span class="badge-dot"></span>Vortex Apex v4.5</div>
             <h1 class="title">ASTRA <span>ARROW</span></h1>
             <p class="subtitle">50 Campaign stages, 6 biomes, 10 bosses, 30 trickshot puzzles, moving gates, portals &amp; gravity wells.</p>
           </div>
@@ -1530,6 +1530,17 @@
           st.style.cssText = 'font-size:11px;color:var(--muted);padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(15,23,42,0.45);word-break:break-word;';
           st.textContent = window.AstraAds.getAdStatus();
           uList.appendChild(st);
+          if (typeof window.AstraAds.setBannerVisible === 'function' && typeof window.AstraAds.isBannerVisible === 'function') {
+            const vis = window.AstraAds.isBannerVisible();
+            const bToggle = document.createElement('button');
+            bToggle.className = 'btn btn-secondary btn-block';
+            bToggle.textContent = vis ? '✕ Hide Bottom Banner Ad' : '📺 Show Bottom Banner Ad';
+            bToggle.addEventListener('click', () => {
+              window.AstraAds.setBannerVisible(!vis);
+              renderArmory();
+            });
+            uList.appendChild(bToggle);
+          }
         } catch (e) {}
       }
       const adRow = document.createElement('button');

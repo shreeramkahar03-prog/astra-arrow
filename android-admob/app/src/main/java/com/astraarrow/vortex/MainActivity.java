@@ -3,6 +3,7 @@ package com.astraarrow.vortex;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -40,11 +41,13 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private FrameLayout bannerWrap;
     private AdView bannerView;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
     private boolean loadingInterstitial = false;
     private boolean loadingRewarded = false;
+    private boolean bannerHiddenByUser = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private String sdkState = "INIT";
@@ -70,7 +73,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.parseColor("#020617"));
 
         // Fixed bottom 54dp Banner container pinned safely above bottom edge
-        FrameLayout bannerWrap = new FrameLayout(this);
+        bannerWrap = new FrameLayout(this);
         bannerWrap.setId(View.generateViewId());
         bannerWrap.setBackgroundColor(Color.parseColor("#0b1220"));
         RelativeLayout.LayoutParams wrapParams = new RelativeLayout.LayoutParams(
@@ -95,15 +98,19 @@ public class MainActivity extends Activity {
             public void onAdLoaded() {
                 bannerState = "LOADED";
                 slotLabel.setVisibility(View.GONE);
-                bannerView.setVisibility(View.VISIBLE);
-                bannerWrap.requestLayout();
+                if (!bannerHiddenByUser) {
+                    bannerView.setVisibility(View.VISIBLE);
+                    bannerWrap.requestLayout();
+                }
             }
             @Override
             public void onAdFailedToLoad(LoadAdError err) {
                 bannerState = "ERR " + err.getCode() + ": " + shortMsg(err.getMessage());
                 slotLabel.setText("Banner " + bannerState);
                 handler.postDelayed(() -> {
-                    if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
+                    if (bannerView != null && !bannerHiddenByUser) {
+                        bannerView.loadAd(new AdRequest.Builder().build());
+                    }
                 }, 12000);
             }
         });
@@ -111,7 +118,24 @@ public class MainActivity extends Activity {
             dp(320), dp(50), Gravity.CENTER);
         bannerWrap.addView(bannerView, bvParams);
 
-        // WebView sits cleanly ABOVE the 54dp banner container
+        // Policy-safe close (✕) button on far right edge, separated cleanly from the 320x50dp AdView
+        TextView closeBtn = new TextView(this);
+        closeBtn.setText("✕");
+        closeBtn.setTextColor(Color.parseColor("#e2e8f0"));
+        closeBtn.setTextSize(14);
+        closeBtn.setGravity(Gravity.CENTER);
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setShape(GradientDrawable.OVAL);
+        btnBg.setColor(Color.parseColor("#1e293b"));
+        btnBg.setStroke(dp(1), Color.parseColor("#475569"));
+        closeBtn.setBackground(btnBg);
+        closeBtn.setOnClickListener(v -> setBannerVisibleInternal(false, true));
+        FrameLayout.LayoutParams closeParams = new FrameLayout.LayoutParams(
+            dp(34), dp(34), Gravity.END | Gravity.CENTER_VERTICAL);
+        closeParams.setMargins(0, 0, dp(10), 0);
+        bannerWrap.addView(closeBtn, closeParams);
+
+        // WebView sits cleanly ABOVE the 54dp banner container (expands fullscreen when banner hidden!)
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#020617"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -150,13 +174,36 @@ public class MainActivity extends Activity {
         }));
     }
 
+    private void setBannerVisibleInternal(boolean visible, boolean showToast) {
+        runOnUiThread(() -> {
+            bannerHiddenByUser = !visible;
+            if (bannerWrap != null) {
+                bannerWrap.setVisibility(visible ? View.VISIBLE : View.GONE);
+            }
+            if (bannerView != null) {
+                if (visible) {
+                    bannerView.resume();
+                    bannerView.setVisibility(View.VISIBLE);
+                    if (!"LOADED".equals(bannerState)) {
+                        bannerView.loadAd(new AdRequest.Builder().build());
+                    }
+                } else {
+                    bannerView.pause();
+                }
+            }
+            if (showToast) {
+                toast(visible ? "Banner ad shown" : "Banner hidden — Armory se wapas ON kar sakte hain");
+            }
+        });
+    }
+
     private String shortMsg(String m) {
         if (m == null) return "Unknown";
         return m.length() > 42 ? m.substring(0, 42) + "..." : m;
     }
 
     private void toast(String msg) {
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
     }
 
     private void loadInterstitial() {
@@ -216,7 +263,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getAdStatus() {
             String mode = BuildConfig.BANNER_AD_UNIT_ID.contains("3940256099942544") ? "TEST" : "LIVE";
-            return "v4.4 " + mode + " | SDK:" + sdkState + " | Banner:" + bannerState + " | Int:" + intState + " | Video:" + rewState;
+            return "v4.5 " + mode + " | SDK:" + sdkState + " | Banner:" + (bannerHiddenByUser ? "HIDDEN" : bannerState) + " | Int:" + intState + " | Video:" + rewState;
+        }
+
+        @JavascriptInterface
+        public boolean isBannerVisible() {
+            return !bannerHiddenByUser;
+        }
+
+        @JavascriptInterface
+        public void setBannerVisible(boolean visible) {
+            setBannerVisibleInternal(visible, true);
         }
 
         @JavascriptInterface
@@ -254,7 +311,6 @@ public class MainActivity extends Activity {
         public void showRewarded() {
             runOnUiThread(() -> {
                 if (rewardedAd == null) {
-                    // NEVER give free reward when no video actually played!
                     toast("Video not ready (" + rewState + ")");
                     loadRewarded();
                     notifyJs("rewarded", false);
@@ -309,7 +365,7 @@ public class MainActivity extends Activity {
             value -> { if (!"true".equals(value)) runOnUiThread(() -> MainActivity.super.onBackPressed()); });
     }
     @Override protected void onPause() { super.onPause(); if (bannerView != null) bannerView.pause(); if (webView != null) webView.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (bannerView != null) bannerView.resume(); if (webView != null) webView.onResume(); enableImmersiveMode(); }
+    @Override protected void onResume() { super.onResume(); if (bannerView != null && !bannerHiddenByUser) bannerView.resume(); if (webView != null) webView.onResume(); enableImmersiveMode(); }
     @Override protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         if (bannerView != null) { bannerView.destroy(); bannerView = null; }
