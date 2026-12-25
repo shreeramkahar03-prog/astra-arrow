@@ -1,0 +1,18 @@
+{
+  "name": "ASTRA ARROW — Vortex Edition",
+  "short_name": "Astra Arrow",
+  "description": "Advanced physics archery game with slow-mo Focus, ricochet walls, splitter prisms, explosive barrels, trickshot puzzles, and boss battles.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#06b6d4",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

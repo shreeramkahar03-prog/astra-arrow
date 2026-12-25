@@ -6,6 +6,8 @@
 
     <application
         android:label="Astra Arrow"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
         android:allowBackup="true">
