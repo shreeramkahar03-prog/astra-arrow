@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +20,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -83,35 +85,54 @@ public class MainActivity extends Activity {
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
         root.addView(webView, webParams);
 
-        // Policy-compliant Banner Ad docked below gameplay so it never overlaps buttons
+        // Fixed minimum 50dp Banner container so Android layout never collapses AdView to 0px
+        int bannerMinH = (int) TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP, 52, getResources().getDisplayMetrics());
+        FrameLayout bannerWrap = new FrameLayout(this);
+        bannerWrap.setBackgroundColor(Color.parseColor("#020617"));
+        bannerWrap.setMinimumHeight(bannerMinH);
+
         bannerView = new AdView(this);
         bannerView.setAdSize(AdSize.BANNER);
         bannerView.setAdUnitId(BuildConfig.BANNER_AD_UNIT_ID);
         bannerView.setAdListener(new AdListener() {
             @Override
+            public void onAdLoaded() {
+                toast("Banner Ad Ready ✅");
+            }
+            @Override
             public void onAdFailedToLoad(LoadAdError err) {
+                toast("Banner Err " + err.getCode() + ": " + shortMsg(err.getMessage()));
                 handler.postDelayed(() -> {
                     if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
-                }, 15000);
+                }, 12000);
             }
         });
-        LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
+        FrameLayout.LayoutParams bvParams = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        bannerWrap.addView(bannerView, bvParams);
+
+        LinearLayout.LayoutParams wrapParams = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bannerParams.gravity = Gravity.CENTER_HORIZONTAL;
-        root.addView(bannerView, bannerParams);
+        root.addView(bannerWrap, wrapParams);
 
         setContentView(root);
         enableImmersiveMode();
 
-        MobileAds.initialize(this, status -> {
+        MobileAds.initialize(this, status -> runOnUiThread(() -> {
             if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
             loadInterstitial();
             loadRewarded();
-        });
+        }));
+    }
+
+    private String shortMsg(String m) {
+        if (m == null) return "Unknown";
+        return m.length() > 48 ? m.substring(0, 48) + "…" : m;
     }
 
     private void toast(String msg) {
-        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
     }
 
     private void loadInterstitial() {
@@ -128,7 +149,8 @@ public class MainActivity extends Activity {
                 public void onAdFailedToLoad(LoadAdError err) {
                     loadingInterstitial = false;
                     interstitialAd = null;
-                    handler.postDelayed(MainActivity.this::loadInterstitial, 10000);
+                    toast("Interstitial Err " + err.getCode() + ": " + shortMsg(err.getMessage()));
+                    handler.postDelayed(MainActivity.this::loadInterstitial, 12000);
                 }
             });
     }
@@ -142,12 +164,14 @@ public class MainActivity extends Activity {
                 public void onAdLoaded(RewardedAd ad) {
                     loadingRewarded = false;
                     rewardedAd = ad;
+                    toast("Video Ad Ready ✅");
                 }
                 @Override
                 public void onAdFailedToLoad(LoadAdError err) {
                     loadingRewarded = false;
                     rewardedAd = null;
-                    handler.postDelayed(MainActivity.this::loadRewarded, 10000);
+                    toast("Video Err " + err.getCode() + ": " + shortMsg(err.getMessage()));
+                    handler.postDelayed(MainActivity.this::loadRewarded, 12000);
                 }
             });
     }
@@ -166,7 +190,7 @@ public class MainActivity extends Activity {
         public void showInterstitial() {
             runOnUiThread(() -> {
                 if (interstitialAd == null) {
-                    toast("Ad loading… continuing game");
+                    toast("Interstitial not loaded yet — check internet/DNS");
                     loadInterstitial();
                     notifyJs("interstitial", true);
                     return;
@@ -176,7 +200,7 @@ public class MainActivity extends Activity {
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override public void onAdDismissedFullScreenContent() { loadInterstitial(); notifyJs("interstitial", true); }
                     @Override public void onAdFailedToShowFullScreenContent(AdError e) {
-                        toast("Ad error: " + e.getCode());
+                        toast("Show Err " + e.getCode());
                         loadInterstitial();
                         notifyJs("interstitial", true);
                     }
@@ -189,7 +213,7 @@ public class MainActivity extends Activity {
         public void showRewarded() {
             runOnUiThread(() -> {
                 if (rewardedAd == null) {
-                    toast("Video ad not ready yet — retrying");
+                    toast("Video not loaded yet — retrying…");
                     loadRewarded();
                     notifyJs("rewarded", true);
                     return;
@@ -200,7 +224,7 @@ public class MainActivity extends Activity {
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override public void onAdDismissedFullScreenContent() { loadRewarded(); notifyJs("rewarded", earned[0]); }
                     @Override public void onAdFailedToShowFullScreenContent(AdError e) {
-                        toast("Video ad error: " + e.getCode());
+                        toast("Show Err " + e.getCode());
                         loadRewarded();
                         notifyJs("rewarded", false);
                     }

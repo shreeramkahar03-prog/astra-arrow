@@ -53,22 +53,22 @@ jobs:
             -PADMOB_BANNER_ID="ca-app-pub-3940256099942544/6300978111" \
             -PADMOB_INTERSTITIAL_ID="ca-app-pub-3940256099942544/1033173712" \
             -PADMOB_REWARDED_ID="ca-app-pub-3940256099942544/5224354917"
-          cp app/build/outputs/apk/debug/app-debug.apk ../AstraArrow-v4.2-AdMob-TEST.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../AstraArrow-v4.3-AdMob-TEST.apk
 
       - name: Build LIVE AdMob APK (your real pub-8667370628008157 IDs)
         working-directory: android-admob
         run: |
           rm -rf app/build
           gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../AstraArrow-v4.2-AdMob-LIVE.apk
-          ls -lh ../AstraArrow-v4.2-AdMob-*.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../AstraArrow-v4.3-AdMob-LIVE.apk
+          ls -lh ../AstraArrow-v4.3-AdMob-*.apk
 
       - name: Publish both APKs on GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v4.2.0-admob"
+          TAG="v4.3.0-admob"
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" AstraArrow-v4.2-AdMob-TEST.apk AstraArrow-v4.2-AdMob-LIVE.apk \
-            --title "ASTRA ARROW v4.2 — Test & Live AdMob APKs" \
-            --notes "TEST APK uses Google official test Ad IDs (Banner, Interstitial, Rewarded video play immediately to verify integration). LIVE APK uses your real pub-8667370628008157 IDs with auto-retry and error Toast feedback."
+          gh release create "$TAG" AstraArrow-v4.3-AdMob-TEST.apk AstraArrow-v4.3-AdMob-LIVE.apk \
+            --title "ASTRA ARROW v4.3 — AdMob Diagnostic TEST & LIVE APKs" \
+            --notes "v4.3 adds 52dp fixed Banner container, main-thread AdMob init, and exact onAdLoaded / onAdFailedToLoad error Toast messages so you can see immediately whether ads loaded or the exact AdMob error code."
