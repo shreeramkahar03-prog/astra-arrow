@@ -383,7 +383,7 @@
       <div class="glass-panel modal-card">
         <div class="menu-head">
           <div>
-            <div class="badge"><span class="badge-dot"></span>Vortex Apex v3.0</div>
+            <div class="badge"><span class="badge-dot"></span>Vortex Apex v3.1</div>
             <h1 class="title">ASTRA <span>ARROW</span></h1>
             <p class="subtitle">50 Campaign stages, 6 biomes, 10 bosses, 30 trickshot puzzles, moving gates, portals &amp; gravity wells.</p>
           </div>
@@ -808,8 +808,10 @@
       else dot.classList.add('hidden');
 
       const ct = $('campaignTag'), tt = $('trickshotTag');
-      if (ct) ct.textContent = save.bestStage > 1 ? `Continue Stage ${Math.min(50, save.bestStage)} →` : 'Campaign →';
-      if (tt) tt.textContent = save.trickshotUnlocked > 1 ? `Continue Puzzle ${Math.min(30, save.trickshotUnlocked)} →` : 'Trickshot →';
+      const curC = Math.min(50, save.lastCampaignStage || save.bestStage || 1);
+      const curT = Math.min(30, save.lastTrickshotLevel || save.trickshotUnlocked || 1);
+      if (ct) ct.textContent = curC > 1 ? `Continue Stage ${curC} →` : 'Campaign →';
+      if (tt) tt.textContent = curT > 1 ? `Continue Puzzle ${curT} →` : 'Trickshot →';
 
       const giftBtn = $('dailyGiftBtn');
       if (save.dailyDate !== todayKey()) {
@@ -1170,6 +1172,8 @@
     function startMode(mode, stageOverride = 1) {
       sfx.init();
       state.mode = mode; state.screen = 'playing'; state.stage = stageOverride;
+      if (mode === 'campaign') { save.lastCampaignStage = stageOverride; persistSave(); }
+      else if (mode === 'trickshot') { save.lastTrickshotLevel = stageOverride; persistSave(); }
       state.score = 0; state.runCoins = 0;
       state.maxHp = 4 + (save.upgrades.armor || 0); state.hp = state.maxHp;
       state.combo = 0; state.maxCombo = 0; state.shotsFired = 0; state.shotsHit = 0;
@@ -1241,11 +1245,13 @@
 
       if (state.mode === 'trickshot') {
         save.trickshotStars[state.stage] = Math.max(save.trickshotStars[state.stage] || 0, starCount);
-        save.trickshotUnlocked = Math.max(save.trickshotUnlocked, Math.min(20, state.stage + 1));
+        save.trickshotUnlocked = Math.max(save.trickshotUnlocked, Math.min(30, state.stage + 1));
+        save.lastTrickshotLevel = Math.min(30, state.stage + 1);
         if (Object.keys(save.trickshotStars).length >= 10) unlockAch('puzzle10');
       } else {
         save.campaignStars[state.stage] = Math.max(save.campaignStars[state.stage] || 0, starCount);
-        save.bestStage = Math.max(save.bestStage, Math.min(30, state.stage + 1));
+        save.bestStage = Math.max(save.bestStage, Math.min(50, state.stage + 1));
+        save.lastCampaignStage = Math.min(50, state.stage + 1);
         if (state.stage >= 30) unlockAch('stage30');
       }
       persistSave();
@@ -1253,12 +1259,12 @@
       state.screen = 'result'; state.focusActive = false;
       $('modalBadge').textContent = state.mode === 'trickshot' ? 'PUZZLE SOLVED' : 'STAGE CLEAR';
       $('modalTitle').textContent = state.mode === 'trickshot' ? `Puzzle ${state.stage} Mastered!` : `Stage ${state.stage} Complete!`;
-      $('modalSub').textContent = (state.mode === 'campaign' && state.stage === 30) ? 'You conquered all 30 stages!' : 'Precision pays off — ready for the next challenge?';
+      $('modalSub').textContent = (state.mode === 'campaign' && state.stage === 50) ? 'LEGEND! You conquered all 50 stages!' : 'Precision pays off — ready for the next challenge?';
       $('modalStars').innerHTML = [1, 2, 3].map(i => `<span style="color:${i <= starCount ? '#fbbf24' : 'var(--border)'}">★</span>`).join('');
       $('modalStars').classList.remove('hidden');
       $('modalStats').innerHTML = statCard('Score', state.score.toLocaleString()) + statCard('Gold Earned', `+${bonus}`) + statCard('Accuracy', `${accuracy}%`) + statCard('Max Combo', `×${Math.max(1, state.maxCombo)}`);
       const acts = $('modalActions'); acts.innerHTML = '';
-      const maxLvl = state.mode === 'trickshot' ? 20 : 30;
+      const maxLvl = state.mode === 'trickshot' ? 30 : 50;
       if (state.stage < maxLvl) {
         acts.appendChild(modalBtn(state.mode === 'trickshot' ? 'Next Puzzle →' : 'Next Stage →', true, () => {
           state.stage += 1; state.hp = Math.min(state.maxHp, state.hp + 1); state.screen = 'playing';
@@ -1272,15 +1278,46 @@
     }
 
     function finishGameOver(reason = 'Defeated') {
+      const failedStage = state.stage;
+      const failedMode = state.mode;
+      if (failedMode === 'campaign') save.lastCampaignStage = failedStage;
+      if (failedMode === 'trickshot') save.lastTrickshotLevel = failedStage;
       bankRunCoins(); state.screen = 'result'; state.focusActive = false;
+
+      const lvlLabel = failedMode === 'trickshot' ? `Puzzle ${failedStage}` : `Stage ${failedStage}`;
       $('modalBadge').textContent = reason.toUpperCase();
-      $('modalTitle').textContent = state.mode === 'trickshot' ? 'Out of Arrows' : 'Run Complete';
-      $('modalSub').textContent = 'Upgrade your bow or sharpen your angle and try again.';
+      $('modalTitle').textContent = failedMode === 'trickshot' ? `Out of Arrows — ${lvlLabel}` : `${lvlLabel} Failed`;
+      $('modalSub').textContent = failedMode === 'endless'
+        ? 'Great run! Beat your best score on the next rush.'
+        : 'Koi baat nahi — yahin se dobara khelein! Progress safe hai.';
       $('modalStars').classList.add('hidden');
       const accuracy = state.shotsFired > 0 ? Math.min(100, Math.round((state.shotsHit / state.shotsFired) * 100)) : 0;
-      $('modalStats').innerHTML = statCard('Final Score', state.score.toLocaleString()) + statCard('Best Score', save.bestScore.toLocaleString()) + statCard('Stage / Wave', String(state.mode === 'endless' ? Math.floor(state.endlessKilled / 6) + 1 : state.stage)) + statCard('Accuracy', `${accuracy}%`);
+      $('modalStats').innerHTML = statCard('Final Score', state.score.toLocaleString()) + statCard('Best Score', save.bestScore.toLocaleString()) + statCard('Stage / Wave', String(failedMode === 'endless' ? Math.floor(state.endlessKilled / 6) + 1 : failedStage)) + statCard('Accuracy', `${accuracy}%`);
       const acts = $('modalActions'); acts.innerHTML = '';
-      acts.appendChild(modalBtn('Play Again', true, () => startMode(state.mode, state.mode === 'trickshot' ? state.stage : 1)));
+
+      // Primary: ALWAYS continue/retry the EXACT same failed level!
+      const retryText = failedMode === 'trickshot' ? `↻ Retry Puzzle ${failedStage}` : (failedMode === 'campaign' ? `↻ Retry Stage ${failedStage}` : 'Play Again');
+      acts.appendChild(modalBtn(retryText, true, () => {
+        if (failedMode === 'endless') startMode('endless', 1);
+        else startMode(failedMode, failedStage);
+      }));
+
+      // Optional mid-level Revive (keeps all remaining targets & damage right where you were!)
+      if (failedMode !== 'endless' && save.coins >= 40) {
+        const revLabel = failedMode === 'trickshot' ? '⚡ +2 Arrows (Continue, 40 ●)' : '♥ Revive + Shield (Continue, 40 ●)';
+        const revBtn = modalBtn(revLabel, false, () => {
+          save.coins -= 40; persistSave();
+          state.screen = 'playing'; state.stageEnding = false; enemyArrows = [];
+          if (failedMode === 'trickshot') state.arrowsLeft = 2;
+          else { state.hp = Math.min(state.maxHp, 2); archer.shieldActive = 2.6; }
+          modalOverlay.classList.add('hidden'); syncHUD();
+          showBanner(failedMode === 'trickshot' ? '+2 ARROWS!' : 'REVIVED!', `${lvlLabel} — Keep going!`, 1200);
+        });
+        revBtn.className = 'btn btn-amber btn-block';
+        acts.appendChild(revBtn);
+      }
+
+      if (failedMode !== 'endless') acts.appendChild(modalBtn('Levels Map', false, () => openLevels(failedMode === 'trickshot' ? 'trickshot' : 'campaign')));
       acts.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
       acts.appendChild(modalBtn('Main Menu', false, returnToMenu));
       modalOverlay.classList.remove('hidden');
@@ -1312,7 +1349,7 @@
           }
         });
       } else {
-        for (let s = 1; s <= 20; s++) {
+        for (let s = 1; s <= 30; s++) {
           const unlocked = s <= save.trickshotUnlocked;
           const stars = save.trickshotStars[s] || 0;
           const c = document.createElement('button');
@@ -2144,10 +2181,12 @@
     });
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') state.focusActive = false; });
 
-    // Menu buttons (resume from latest unlocked level!)
+    // Menu buttons (resume from exact last played level!)
     document.querySelectorAll('[data-start-mode]').forEach(btn => btn.addEventListener('click', () => {
       const m = btn.dataset.startMode;
-      const lvl = m === 'campaign' ? Math.min(50, save.bestStage || 1) : (m === 'trickshot' ? Math.min(30, save.trickshotUnlocked || 1) : 1);
+      const lvl = m === 'campaign'
+        ? Math.min(50, save.lastCampaignStage || save.bestStage || 1)
+        : (m === 'trickshot' ? Math.min(30, save.lastTrickshotLevel || save.trickshotUnlocked || 1) : 1);
       startMode(m, lvl);
     }));
     document.querySelectorAll('[data-lvl-tab]').forEach(btn => btn.addEventListener('click', () => openLevels(btn.dataset.lvlTab)));
