@@ -5,7 +5,9 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -15,9 +17,12 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
@@ -28,6 +33,7 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private AdView bannerView;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
 
@@ -40,10 +46,9 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#020617"));
 
-        MobileAds.initialize(this, status -> {
-            loadInterstitial();
-            loadRewarded();
-        });
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#020617"));
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#020617"));
@@ -67,8 +72,27 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.loadUrl("file:///android_asset/www/index.html");
 
-        setContentView(webView);
+        LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
+        root.addView(webView, webParams);
+
+        // Policy-compliant Banner Ad docked below gameplay so it never overlaps buttons
+        bannerView = new AdView(this);
+        bannerView.setAdSize(AdSize.BANNER);
+        bannerView.setAdUnitId(BuildConfig.BANNER_AD_UNIT_ID);
+        LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bannerParams.gravity = Gravity.CENTER_HORIZONTAL;
+        root.addView(bannerView, bannerParams);
+
+        setContentView(root);
         enableImmersiveMode();
+
+        MobileAds.initialize(this, status -> {
+            bannerView.loadAd(new AdRequest.Builder().build());
+            loadInterstitial();
+            loadRewarded();
+        });
     }
 
     private void loadInterstitial() {
@@ -161,7 +185,7 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript("(function(){return window.__astraBack ? window.__astraBack() : false;})()",
             value -> { if (!"true".equals(value)) runOnUiThread(() -> MainActivity.super.onBackPressed()); });
     }
-    @Override protected void onPause() { super.onPause(); if (webView != null) webView.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (webView != null) webView.onResume(); enableImmersiveMode(); }
-    @Override protected void onDestroy() { if (webView != null) { webView.destroy(); webView = null; } super.onDestroy(); }
+    @Override protected void onPause() { super.onPause(); if (bannerView != null) bannerView.pause(); if (webView != null) webView.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (bannerView != null) bannerView.resume(); if (webView != null) webView.onResume(); enableImmersiveMode(); }
+    @Override protected void onDestroy() { if (bannerView != null) { bannerView.destroy(); bannerView = null; } if (webView != null) { webView.destroy(); webView = null; } super.onDestroy(); }
 }
