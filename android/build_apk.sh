@@ -7,7 +7,7 @@ PLATFORM="$SDK/platforms/android-35/android.jar"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 AND="$ROOT/android"
 BUILD="$AND/build"
-OUT_APK="$ROOT/AstraArrow-v3.1.apk"
+OUT_APK="$ROOT/AstraArrow-v4.0.apk"
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD/res" "$BUILD/assets/www" "$BUILD/obj" "$BUILD/dex" "$BUILD/gen"

@@ -383,7 +383,7 @@
       <div class="glass-panel modal-card">
         <div class="menu-head">
           <div>
-            <div class="badge"><span class="badge-dot"></span>Vortex Apex v3.1</div>
+            <div class="badge"><span class="badge-dot"></span>Vortex Apex v4.0</div>
             <h1 class="title">ASTRA <span>ARROW</span></h1>
             <p class="subtitle">50 Campaign stages, 6 biomes, 10 bosses, 30 trickshot puzzles, moving gates, portals &amp; gravity wells.</p>
           </div>
@@ -511,6 +511,23 @@
         <div id="modalActions" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
+
+    <!-- AD OVERLAY (Interstitial / Rewarded Test Mode + Native AdMob fallback) -->
+    <div id="adOverlay" class="hidden overlay-wrap" style="z-index:90;background:rgba(2,6,23,0.94);">
+      <div class="glass-panel modal-card modal-sm" style="border-color:rgba(251,191,36,0.45);">
+        <div class="badge" style="background:rgba(251,191,36,0.18);color:#fbbf24;">
+          <span class="badge-dot" style="background:#fbbf24;"></span><span id="adKindLabel">SPONSORED AD</span>
+        </div>
+        <h2 id="adTitle" style="margin:6px 0 0;font-size:21px;font-weight:900;">Watching Ad…</h2>
+        <p id="adSub" class="subtitle">AdMob Publisher: pub-8667370628008157 (Test Mode until Ad Unit IDs are added)</p>
+        <div style="width:100%;height:110px;border-radius:16px;border:1px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(15,23,42,0.6);">
+          <div style="font-size:28px;">📺</div>
+          <div id="adCountdown" class="tabular" style="font-size:18px;font-weight:900;color:#fbbf24;">5s</div>
+          <div style="font-size:11px;color:var(--muted);">Real Google AdMob video will play here in Play Store build</div>
+        </div>
+        <button id="adContinueBtn" class="btn btn-amber btn-block" disabled style="opacity:0.5;">Please wait 5s…</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -590,11 +607,74 @@
       { key: 'portals',    label: 'Fire through 2 Portals',  goal: 2,  reward: 105 }
     ];
 
+    // ==================== ADMOB / AD MANAGER ====================
+    const ADMOB_CONFIG = {
+      publisherId: 'pub-8667370628008157',
+      // TODO: Replace with your real AdMob App ID & Ad Unit IDs once created in AdMob Console
+      appId: 'ca-app-pub-3940256099942544~3347511713',
+      interstitialId: 'ca-app-pub-3940256099942544/1033173712',
+      rewardedId: 'ca-app-pub-3940256099942544/5224354917',
+      interstitialEveryLevels: 3
+    };
+    let pendingAdCb = null;
+    let adTimerHandle = null;
+
+    window.__onAdFinished = function (kind, rewarded) {
+      const cb = pendingAdCb; pendingAdCb = null;
+      if (cb) cb(!!rewarded);
+    };
+
+    function showSimulatedAd(kind, titleText, seconds, onDone) {
+      const ov = $('adOverlay'), btn = $('adContinueBtn'), cd = $('adCountdown');
+      $('adKindLabel').textContent = kind === 'rewarded' ? 'REWARDED VIDEO AD' : 'INTERSTITIAL AD';
+      $('adTitle').textContent = titleText || (kind === 'rewarded' ? 'Watch Ad to Unlock' : 'Quick Sponsor Break');
+      $('adSub').textContent = `AdMob Publisher: ${ADMOB_CONFIG.publisherId} • Test Ad Preview`;
+      ov.classList.remove('hidden');
+      let left = seconds;
+      btn.disabled = true; btn.style.opacity = '0.5';
+      cd.textContent = `${left}s`; btn.textContent = `Please wait ${left}s…`;
+      clearInterval(adTimerHandle);
+      adTimerHandle = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(adTimerHandle);
+          cd.textContent = '✓ Ready!';
+          btn.disabled = false; btn.style.opacity = '1';
+          btn.textContent = kind === 'rewarded' ? 'Claim Reward & Continue →' : 'Continue →';
+        } else {
+          cd.textContent = `${left}s`; btn.textContent = `Please wait ${left}s…`;
+        }
+      }, 1000);
+      btn.onclick = () => {
+        if (btn.disabled) return;
+        clearInterval(adTimerHandle);
+        ov.classList.add('hidden');
+        if (onDone) onDone(true);
+      };
+    }
+
+    function showInterstitialAd(onDone) {
+      if (window.AstraAds && typeof window.AstraAds.showInterstitial === 'function') {
+        pendingAdCb = onDone;
+        try { window.AstraAds.showInterstitial(); return; } catch (e) { pendingAdCb = null; }
+      }
+      showSimulatedAd('interstitial', 'Ad Break (Every 3 Levels)', 5, onDone);
+    }
+
+    function showRewardedAd(titleText, onDone) {
+      if (window.AstraAds && typeof window.AstraAds.showRewarded === 'function') {
+        pendingAdCb = onDone;
+        try { window.AstraAds.showRewarded(); return; } catch (e) { pendingAdCb = null; }
+      }
+      showSimulatedAd('rewarded', titleText, 5, onDone);
+    }
+
     // ==================== SAVE ====================
     const STORAGE_KEY = 'astra_arrow_vortex_save_v1';
     const DEFAULT_SAVE = {
       coins: 150, bestScore: 0, bestStage: 1, campaignStars: {},
       trickshotUnlocked: 1, trickshotStars: {},
+      lastCampaignStage: 1, lastTrickshotLevel: 1, levelsClearedSinceAd: 0,
       selectedSkin: 'cyber', unlockedSkins: ['cyber'],
       upgrades: { power: 0, focus: 0, crit: 0, quiver: 0, armor: 0, magnet: 0 },
       achievements: [], counters: { hits: 0, bounces: 0, prisms: 0, portals: 0, bosses: 0 },
@@ -1254,22 +1334,36 @@
         save.lastCampaignStage = Math.min(50, state.stage + 1);
         if (state.stage >= 30) unlockAch('stage30');
       }
+      save.levelsClearedSinceAd = (save.levelsClearedSinceAd || 0) + 1;
       persistSave();
 
+      const needsInterstitial = save.levelsClearedSinceAd >= ADMOB_CONFIG.interstitialEveryLevels;
       state.screen = 'result'; state.focusActive = false;
       $('modalBadge').textContent = state.mode === 'trickshot' ? 'PUZZLE SOLVED' : 'STAGE CLEAR';
       $('modalTitle').textContent = state.mode === 'trickshot' ? `Puzzle ${state.stage} Mastered!` : `Stage ${state.stage} Complete!`;
-      $('modalSub').textContent = (state.mode === 'campaign' && state.stage === 50) ? 'LEGEND! You conquered all 50 stages!' : 'Precision pays off — ready for the next challenge?';
+      $('modalSub').textContent = (state.mode === 'campaign' && state.stage === 50)
+        ? 'LEGEND! You conquered all 50 stages!'
+        : (needsInterstitial ? '3 levels done! Short ad before next level.' : `Next ad in ${ADMOB_CONFIG.interstitialEveryLevels - save.levelsClearedSinceAd} level(s).`);
       $('modalStars').innerHTML = [1, 2, 3].map(i => `<span style="color:${i <= starCount ? '#fbbf24' : 'var(--border)'}">★</span>`).join('');
       $('modalStars').classList.remove('hidden');
       $('modalStats').innerHTML = statCard('Score', state.score.toLocaleString()) + statCard('Gold Earned', `+${bonus}`) + statCard('Accuracy', `${accuracy}%`) + statCard('Max Combo', `×${Math.max(1, state.maxCombo)}`);
       const acts = $('modalActions'); acts.innerHTML = '';
       const maxLvl = state.mode === 'trickshot' ? 30 : 50;
       if (state.stage < maxLvl) {
-        acts.appendChild(modalBtn(state.mode === 'trickshot' ? 'Next Puzzle →' : 'Next Stage →', true, () => {
+        const goNext = () => {
           state.stage += 1; state.hp = Math.min(state.maxHp, state.hp + 1); state.screen = 'playing';
           if (state.mode === 'campaign') setupCampaignStage(state.stage); else setupTrickshotLevel(state.stage);
           modalOverlay.classList.add('hidden'); syncHUD();
+        };
+        const nextLbl = needsInterstitial
+          ? (state.mode === 'trickshot' ? '📺 Next Puzzle →' : '📺 Next Stage →')
+          : (state.mode === 'trickshot' ? 'Next Puzzle →' : 'Next Stage →');
+        acts.appendChild(modalBtn(nextLbl, true, () => {
+          if (needsInterstitial) {
+            showInterstitialAd(() => { save.levelsClearedSinceAd = 0; persistSave(); goNext(); });
+          } else {
+            goNext();
+          }
         }));
       }
       acts.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
@@ -1289,35 +1383,52 @@
       $('modalTitle').textContent = failedMode === 'trickshot' ? `Out of Arrows — ${lvlLabel}` : `${lvlLabel} Failed`;
       $('modalSub').textContent = failedMode === 'endless'
         ? 'Great run! Beat your best score on the next rush.'
-        : 'Koi baat nahi — yahin se dobara khelein! Progress safe hai.';
+        : 'Watch an ad to retry or continue from this exact level!';
       $('modalStars').classList.add('hidden');
       const accuracy = state.shotsFired > 0 ? Math.min(100, Math.round((state.shotsHit / state.shotsFired) * 100)) : 0;
       $('modalStats').innerHTML = statCard('Final Score', state.score.toLocaleString()) + statCard('Best Score', save.bestScore.toLocaleString()) + statCard('Stage / Wave', String(failedMode === 'endless' ? Math.floor(state.endlessKilled / 6) + 1 : failedStage)) + statCard('Accuracy', `${accuracy}%`);
       const acts = $('modalActions'); acts.innerHTML = '';
 
-      // Primary: ALWAYS continue/retry the EXACT same failed level!
-      const retryText = failedMode === 'trickshot' ? `↻ Retry Puzzle ${failedStage}` : (failedMode === 'campaign' ? `↻ Retry Stage ${failedStage}` : 'Play Again');
+      // Primary: Watch Rewarded Ad to retry/repeat the EXACT same failed level!
+      const retryText = failedMode === 'trickshot'
+        ? `📺 Watch Ad — Retry Puzzle ${failedStage}`
+        : (failedMode === 'campaign' ? `📺 Watch Ad — Retry Stage ${failedStage}` : '📺 Watch Ad — Play Again');
       acts.appendChild(modalBtn(retryText, true, () => {
-        if (failedMode === 'endless') startMode('endless', 1);
-        else startMode(failedMode, failedStage);
+        showRewardedAd(`Watch Ad to Retry ${failedMode === 'endless' ? 'Run' : lvlLabel}`, (ok) => {
+          if (!ok) return;
+          if (failedMode === 'endless') startMode('endless', 1);
+          else startMode(failedMode, failedStage);
+        });
       }));
 
-      // Optional mid-level Revive (keeps all remaining targets & damage right where you were!)
-      if (failedMode !== 'endless' && save.coins >= 40) {
-        const revLabel = failedMode === 'trickshot' ? '⚡ +2 Arrows (Continue, 40 ●)' : '♥ Revive + Shield (Continue, 40 ●)';
-        const revBtn = modalBtn(revLabel, false, () => {
-          save.coins -= 40; persistSave();
-          state.screen = 'playing'; state.stageEnding = false; enemyArrows = [];
-          if (failedMode === 'trickshot') state.arrowsLeft = 2;
-          else { state.hp = Math.min(state.maxHp, 2); archer.shieldActive = 2.6; }
-          modalOverlay.classList.add('hidden'); syncHUD();
-          showBanner(failedMode === 'trickshot' ? '+2 ARROWS!' : 'REVIVED!', `${lvlLabel} — Keep going!`, 1200);
+      // Free Mid-Level Revive via Rewarded Ad (keeps remaining targets right where you left off!)
+      if (failedMode !== 'endless') {
+        const revAdLbl = failedMode === 'trickshot' ? '⚡ Watch Ad — +2 Arrows (Continue)' : '♥ Watch Ad — Revive + Shield';
+        const revAdBtn = modalBtn(revAdLbl, false, () => {
+          showRewardedAd(`Watch Ad to Continue ${lvlLabel}`, (ok) => {
+            if (!ok) return;
+            state.screen = 'playing'; state.stageEnding = false; enemyArrows = [];
+            if (failedMode === 'trickshot') state.arrowsLeft = 2;
+            else { state.hp = Math.min(state.maxHp, 2); archer.shieldActive = 2.6; }
+            modalOverlay.classList.add('hidden'); syncHUD();
+            showBanner(failedMode === 'trickshot' ? '+2 ARROWS!' : 'REVIVED!', `${lvlLabel} — Keep going!`, 1200);
+          });
         });
-        revBtn.className = 'btn btn-amber btn-block';
-        acts.appendChild(revBtn);
-      }
+        revAdBtn.className = 'btn btn-amber btn-block';
+        acts.appendChild(revAdBtn);
 
-      if (failedMode !== 'endless') acts.appendChild(modalBtn('Levels Map', false, () => openLevels(failedMode === 'trickshot' ? 'trickshot' : 'campaign')));
+        // Optional instant Gold Revive (no ad)
+        if (save.coins >= 40) {
+          acts.appendChild(modalBtn(failedMode === 'trickshot' ? '+2 Arrows (40 ● No Ad)' : 'Revive (40 ● No Ad)', false, () => {
+            save.coins -= 40; persistSave();
+            state.screen = 'playing'; state.stageEnding = false; enemyArrows = [];
+            if (failedMode === 'trickshot') state.arrowsLeft = 2;
+            else { state.hp = Math.min(state.maxHp, 2); archer.shieldActive = 2.6; }
+            modalOverlay.classList.add('hidden'); syncHUD();
+          }));
+        }
+        acts.appendChild(modalBtn('Levels Map', false, () => openLevels(failedMode === 'trickshot' ? 'trickshot' : 'campaign')));
+      }
       acts.appendChild(modalBtn('Armory & Upgrades', false, openArmory));
       acts.appendChild(modalBtn('Main Menu', false, returnToMenu));
       modalOverlay.classList.remove('hidden');
@@ -1413,6 +1524,17 @@
     function renderArmory() {
       $('armoryCoins').textContent = String(save.coins);
       const uList = $('upgradesList'); uList.innerHTML = '';
+      const adRow = document.createElement('button');
+      adRow.className = 'btn btn-amber btn-block';
+      adRow.style.marginBottom = '4px';
+      adRow.textContent = '📺 Watch Ad — Get +60 Free Gold ●';
+      adRow.addEventListener('click', () => {
+        showRewardedAd('Watch Ad for +60 Free Gold', (ok) => {
+          if (!ok) return;
+          save.coins += 60; persistSave(); sfx.victory(); renderArmory(); syncHUD();
+        });
+      });
+      uList.appendChild(adRow);
       UPGRADE_DEFS.forEach(def => {
         const lvl = save.upgrades[def.key] || 0, maxed = lvl >= def.max, cost = upgradeCost(def), can = !maxed && save.coins >= cost;
         const row = document.createElement('div'); row.className = 'upgrade-row';
