@@ -44,29 +44,31 @@ jobs:
           mkdir -p android-admob/app/src/main/assets/www
           cp index.html manifest.json icon.svg android-admob/app/src/main/assets/www/
 
-      - name: Build real Google AdMob SDK APK
+      - name: Build TEST AdMob APK (Google official test ads play instantly!)
         working-directory: android-admob
         run: |
-          rm -rf .gradle
-          gradle assembleDebug --no-daemon --stacktrace
+          rm -rf .gradle app/build
+          gradle assembleDebug --no-daemon \
+            -PADMOB_APP_ID="ca-app-pub-3940256099942544~3347511713" \
+            -PADMOB_BANNER_ID="ca-app-pub-3940256099942544/6300978111" \
+            -PADMOB_INTERSTITIAL_ID="ca-app-pub-3940256099942544/1033173712" \
+            -PADMOB_REWARDED_ID="ca-app-pub-3940256099942544/5224354917"
+          cp app/build/outputs/apk/debug/app-debug.apk ../AstraArrow-v4.2-AdMob-TEST.apk
 
-      - name: Copy APK to friendly filename
+      - name: Build LIVE AdMob APK (your real pub-8667370628008157 IDs)
+        working-directory: android-admob
         run: |
-          cp android-admob/app/build/outputs/apk/debug/app-debug.apk AstraArrow-v4.1-AdMob.apk
-          ls -lh AstraArrow-v4.1-AdMob.apk
+          rm -rf app/build
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../AstraArrow-v4.2-AdMob-LIVE.apk
+          ls -lh ../AstraArrow-v4.2-AdMob-*.apk
 
-      - name: Upload APK as workflow artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: AstraArrow-v4.1-AdMob-APK
-          path: AstraArrow-v4.1-AdMob.apk
-
-      - name: Publish direct APK download on GitHub Release
+      - name: Publish both APKs on GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v4.1.0-admob"
+          TAG="v4.2.0-admob"
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" AstraArrow-v4.1-AdMob.apk \
-            --title "ASTRA ARROW v4.1 — Real Google AdMob APK" \
-            --notes "Built with Google Mobile Ads SDK (play-services-ads 23.6.0) using Publisher pub-8667370628008157, real App ID, Banner, Interstitial (every 3 levels), and Rewarded (Retry / Revive / +60 Gold) Ad Unit IDs."
+          gh release create "$TAG" AstraArrow-v4.2-AdMob-TEST.apk AstraArrow-v4.2-AdMob-LIVE.apk \
+            --title "ASTRA ARROW v4.2 — Test & Live AdMob APKs" \
+            --notes "TEST APK uses Google official test Ad IDs (Banner, Interstitial, Rewarded video play immediately to verify integration). LIVE APK uses your real pub-8667370628008157 IDs with auto-retry and error Toast feedback."

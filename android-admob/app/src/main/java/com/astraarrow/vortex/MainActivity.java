@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,8 +20,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -36,6 +40,9 @@ public class MainActivity extends Activity {
     private AdView bannerView;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
+    private boolean loadingInterstitial = false;
+    private boolean loadingRewarded = false;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -80,6 +87,14 @@ public class MainActivity extends Activity {
         bannerView = new AdView(this);
         bannerView.setAdSize(AdSize.BANNER);
         bannerView.setAdUnitId(BuildConfig.BANNER_AD_UNIT_ID);
+        bannerView.setAdListener(new AdListener() {
+            @Override
+            public void onAdFailedToLoad(LoadAdError err) {
+                handler.postDelayed(() -> {
+                    if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
+                }, 15000);
+            }
+        });
         LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         bannerParams.gravity = Gravity.CENTER_HORIZONTAL;
@@ -89,36 +104,59 @@ public class MainActivity extends Activity {
         enableImmersiveMode();
 
         MobileAds.initialize(this, status -> {
-            bannerView.loadAd(new AdRequest.Builder().build());
+            if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
             loadInterstitial();
             loadRewarded();
         });
     }
 
+    private void toast(String msg) {
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+    }
+
     private void loadInterstitial() {
-        AdRequest req = new AdRequest.Builder().build();
-        InterstitialAd.load(this, BuildConfig.INTERSTITIAL_AD_UNIT_ID, req, new InterstitialAdLoadCallback() {
-            @Override
-            public void onAdLoaded(InterstitialAd ad) { interstitialAd = ad; }
-            @Override
-            public void onAdFailedToLoad(LoadAdError err) { interstitialAd = null; }
-        });
+        if (loadingInterstitial || interstitialAd != null) return;
+        loadingInterstitial = true;
+        InterstitialAd.load(this, BuildConfig.INTERSTITIAL_AD_UNIT_ID, new AdRequest.Builder().build(),
+            new InterstitialAdLoadCallback() {
+                @Override
+                public void onAdLoaded(InterstitialAd ad) {
+                    loadingInterstitial = false;
+                    interstitialAd = ad;
+                }
+                @Override
+                public void onAdFailedToLoad(LoadAdError err) {
+                    loadingInterstitial = false;
+                    interstitialAd = null;
+                    handler.postDelayed(MainActivity.this::loadInterstitial, 10000);
+                }
+            });
     }
 
     private void loadRewarded() {
-        AdRequest req = new AdRequest.Builder().build();
-        RewardedAd.load(this, BuildConfig.REWARDED_AD_UNIT_ID, req, new RewardedAdLoadCallback() {
-            @Override
-            public void onAdLoaded(RewardedAd ad) { rewardedAd = ad; }
-            @Override
-            public void onAdFailedToLoad(LoadAdError err) { rewardedAd = null; }
-        });
+        if (loadingRewarded || rewardedAd != null) return;
+        loadingRewarded = true;
+        RewardedAd.load(this, BuildConfig.REWARDED_AD_UNIT_ID, new AdRequest.Builder().build(),
+            new RewardedAdLoadCallback() {
+                @Override
+                public void onAdLoaded(RewardedAd ad) {
+                    loadingRewarded = false;
+                    rewardedAd = ad;
+                }
+                @Override
+                public void onAdFailedToLoad(LoadAdError err) {
+                    loadingRewarded = false;
+                    rewardedAd = null;
+                    handler.postDelayed(MainActivity.this::loadRewarded, 10000);
+                }
+            });
     }
 
     private void notifyJs(String kind, boolean rewarded) {
         runOnUiThread(() -> {
             if (webView != null) {
-                webView.evaluateJavascript("window.__onAdFinished && window.__onAdFinished('" + kind + "', " + rewarded + ");", null);
+                webView.evaluateJavascript(
+                    "window.__onAdFinished && window.__onAdFinished('" + kind + "', " + rewarded + ");", null);
             }
         });
     }
@@ -128,6 +166,7 @@ public class MainActivity extends Activity {
         public void showInterstitial() {
             runOnUiThread(() -> {
                 if (interstitialAd == null) {
+                    toast("Ad loading… continuing game");
                     loadInterstitial();
                     notifyJs("interstitial", true);
                     return;
@@ -136,7 +175,11 @@ public class MainActivity extends Activity {
                 interstitialAd = null;
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override public void onAdDismissedFullScreenContent() { loadInterstitial(); notifyJs("interstitial", true); }
-                    @Override public void onAdFailedToShowFullScreenContent(AdError e) { loadInterstitial(); notifyJs("interstitial", true); }
+                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                        toast("Ad error: " + e.getCode());
+                        loadInterstitial();
+                        notifyJs("interstitial", true);
+                    }
                 });
                 ad.show(MainActivity.this);
             });
@@ -146,6 +189,7 @@ public class MainActivity extends Activity {
         public void showRewarded() {
             runOnUiThread(() -> {
                 if (rewardedAd == null) {
+                    toast("Video ad not ready yet — retrying");
                     loadRewarded();
                     notifyJs("rewarded", true);
                     return;
@@ -155,7 +199,11 @@ public class MainActivity extends Activity {
                 final boolean[] earned = {false};
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override public void onAdDismissedFullScreenContent() { loadRewarded(); notifyJs("rewarded", earned[0]); }
-                    @Override public void onAdFailedToShowFullScreenContent(AdError e) { loadRewarded(); notifyJs("rewarded", false); }
+                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                        toast("Video ad error: " + e.getCode());
+                        loadRewarded();
+                        notifyJs("rewarded", false);
+                    }
                 });
                 ad.show(MainActivity.this, reward -> earned[0] = true);
             });
@@ -187,5 +235,10 @@ public class MainActivity extends Activity {
     }
     @Override protected void onPause() { super.onPause(); if (bannerView != null) bannerView.pause(); if (webView != null) webView.onPause(); }
     @Override protected void onResume() { super.onResume(); if (bannerView != null) bannerView.resume(); if (webView != null) webView.onResume(); enableImmersiveMode(); }
-    @Override protected void onDestroy() { if (bannerView != null) { bannerView.destroy(); bannerView = null; } if (webView != null) { webView.destroy(); webView = null; } super.onDestroy(); }
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (bannerView != null) { bannerView.destroy(); bannerView = null; }
+        if (webView != null) { webView.destroy(); webView = null; }
+        super.onDestroy();
+    }
 }
