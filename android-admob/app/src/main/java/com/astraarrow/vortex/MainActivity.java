@@ -21,7 +21,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.gms.ads.AdError;
@@ -46,6 +47,16 @@ public class MainActivity extends Activity {
     private boolean loadingRewarded = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
+    private String sdkState = "INIT";
+    private String bannerState = "WAIT";
+    private String intState = "WAIT";
+    private String rewState = "WAIT";
+
+    private int dp(int v) {
+        return (int) TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,10 +66,52 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#020617"));
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        RelativeLayout root = new RelativeLayout(this);
         root.setBackgroundColor(Color.parseColor("#020617"));
 
+        // Fixed bottom 54dp Banner container pinned safely above bottom edge
+        FrameLayout bannerWrap = new FrameLayout(this);
+        bannerWrap.setId(View.generateViewId());
+        bannerWrap.setBackgroundColor(Color.parseColor("#0b1220"));
+        RelativeLayout.LayoutParams wrapParams = new RelativeLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
+        wrapParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+        root.addView(bannerWrap, wrapParams);
+
+        // Subtle placeholder label behind AdView so user can see banner slot
+        TextView slotLabel = new TextView(this);
+        slotLabel.setText("Ad Space (loading...)");
+        slotLabel.setTextColor(Color.parseColor("#64748b"));
+        slotLabel.setTextSize(11);
+        slotLabel.setGravity(Gravity.CENTER);
+        bannerWrap.addView(slotLabel, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        bannerView = new AdView(this);
+        bannerView.setAdSize(AdSize.BANNER);
+        bannerView.setAdUnitId(BuildConfig.BANNER_AD_UNIT_ID);
+        bannerView.setAdListener(new AdListener() {
+            @Override
+            public void onAdLoaded() {
+                bannerState = "LOADED";
+                slotLabel.setVisibility(View.GONE);
+                bannerView.setVisibility(View.VISIBLE);
+                bannerWrap.requestLayout();
+            }
+            @Override
+            public void onAdFailedToLoad(LoadAdError err) {
+                bannerState = "ERR " + err.getCode() + ": " + shortMsg(err.getMessage());
+                slotLabel.setText("Banner " + bannerState);
+                handler.postDelayed(() -> {
+                    if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
+                }, 12000);
+            }
+        });
+        FrameLayout.LayoutParams bvParams = new FrameLayout.LayoutParams(
+            dp(320), dp(50), Gravity.CENTER);
+        bannerWrap.addView(bannerView, bvParams);
+
+        // WebView sits cleanly ABOVE the 54dp banner container
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#020617"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -81,45 +134,16 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.loadUrl("file:///android_asset/www/index.html");
 
-        LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
+        RelativeLayout.LayoutParams webParams = new RelativeLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        webParams.addRule(RelativeLayout.ABOVE, bannerWrap.getId());
         root.addView(webView, webParams);
-
-        // Fixed minimum 50dp Banner container so Android layout never collapses AdView to 0px
-        int bannerMinH = (int) TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP, 52, getResources().getDisplayMetrics());
-        FrameLayout bannerWrap = new FrameLayout(this);
-        bannerWrap.setBackgroundColor(Color.parseColor("#020617"));
-        bannerWrap.setMinimumHeight(bannerMinH);
-
-        bannerView = new AdView(this);
-        bannerView.setAdSize(AdSize.BANNER);
-        bannerView.setAdUnitId(BuildConfig.BANNER_AD_UNIT_ID);
-        bannerView.setAdListener(new AdListener() {
-            @Override
-            public void onAdLoaded() {
-                toast("Banner Ad Ready ✅");
-            }
-            @Override
-            public void onAdFailedToLoad(LoadAdError err) {
-                toast("Banner Err " + err.getCode() + ": " + shortMsg(err.getMessage()));
-                handler.postDelayed(() -> {
-                    if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
-                }, 12000);
-            }
-        });
-        FrameLayout.LayoutParams bvParams = new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        bannerWrap.addView(bannerView, bvParams);
-
-        LinearLayout.LayoutParams wrapParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        root.addView(bannerWrap, wrapParams);
 
         setContentView(root);
         enableImmersiveMode();
 
         MobileAds.initialize(this, status -> runOnUiThread(() -> {
+            sdkState = "OK";
             if (bannerView != null) bannerView.loadAd(new AdRequest.Builder().build());
             loadInterstitial();
             loadRewarded();
@@ -128,7 +152,7 @@ public class MainActivity extends Activity {
 
     private String shortMsg(String m) {
         if (m == null) return "Unknown";
-        return m.length() > 48 ? m.substring(0, 48) + "…" : m;
+        return m.length() > 42 ? m.substring(0, 42) + "..." : m;
     }
 
     private void toast(String msg) {
@@ -138,18 +162,20 @@ public class MainActivity extends Activity {
     private void loadInterstitial() {
         if (loadingInterstitial || interstitialAd != null) return;
         loadingInterstitial = true;
+        intState = "LOADING";
         InterstitialAd.load(this, BuildConfig.INTERSTITIAL_AD_UNIT_ID, new AdRequest.Builder().build(),
             new InterstitialAdLoadCallback() {
                 @Override
                 public void onAdLoaded(InterstitialAd ad) {
                     loadingInterstitial = false;
                     interstitialAd = ad;
+                    intState = "READY";
                 }
                 @Override
                 public void onAdFailedToLoad(LoadAdError err) {
                     loadingInterstitial = false;
                     interstitialAd = null;
-                    toast("Interstitial Err " + err.getCode() + ": " + shortMsg(err.getMessage()));
+                    intState = "ERR " + err.getCode() + ": " + shortMsg(err.getMessage());
                     handler.postDelayed(MainActivity.this::loadInterstitial, 12000);
                 }
             });
@@ -158,19 +184,20 @@ public class MainActivity extends Activity {
     private void loadRewarded() {
         if (loadingRewarded || rewardedAd != null) return;
         loadingRewarded = true;
+        rewState = "LOADING";
         RewardedAd.load(this, BuildConfig.REWARDED_AD_UNIT_ID, new AdRequest.Builder().build(),
             new RewardedAdLoadCallback() {
                 @Override
                 public void onAdLoaded(RewardedAd ad) {
                     loadingRewarded = false;
                     rewardedAd = ad;
-                    toast("Video Ad Ready ✅");
+                    rewState = "READY";
                 }
                 @Override
                 public void onAdFailedToLoad(LoadAdError err) {
                     loadingRewarded = false;
                     rewardedAd = null;
-                    toast("Video Err " + err.getCode() + ": " + shortMsg(err.getMessage()));
+                    rewState = "ERR " + err.getCode() + ": " + shortMsg(err.getMessage());
                     handler.postDelayed(MainActivity.this::loadRewarded, 12000);
                 }
             });
@@ -187,25 +214,39 @@ public class MainActivity extends Activity {
 
     public class AdBridge {
         @JavascriptInterface
+        public String getAdStatus() {
+            String mode = BuildConfig.BANNER_AD_UNIT_ID.contains("3940256099942544") ? "TEST" : "LIVE";
+            return "v4.4 " + mode + " | SDK:" + sdkState + " | Banner:" + bannerState + " | Int:" + intState + " | Video:" + rewState;
+        }
+
+        @JavascriptInterface
         public void showInterstitial() {
             runOnUiThread(() -> {
                 if (interstitialAd == null) {
-                    toast("Interstitial not loaded yet — check internet/DNS");
+                    toast("Interstitial " + intState);
                     loadInterstitial();
                     notifyJs("interstitial", true);
                     return;
                 }
-                InterstitialAd ad = interstitialAd;
-                interstitialAd = null;
-                ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                    @Override public void onAdDismissedFullScreenContent() { loadInterstitial(); notifyJs("interstitial", true); }
-                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
-                        toast("Show Err " + e.getCode());
-                        loadInterstitial();
-                        notifyJs("interstitial", true);
-                    }
-                });
-                ad.show(MainActivity.this);
+                try {
+                    InterstitialAd ad = interstitialAd;
+                    interstitialAd = null;
+                    intState = "SHOWING";
+                    ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                        @Override public void onAdDismissedFullScreenContent() { loadInterstitial(); notifyJs("interstitial", true); }
+                        @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                            intState = "SHOW_ERR " + e.getCode();
+                            toast("Int " + intState);
+                            loadInterstitial();
+                            notifyJs("interstitial", true);
+                        }
+                    });
+                    ad.show(MainActivity.this);
+                } catch (Throwable t) {
+                    toast("Int exception: " + shortMsg(t.getMessage()));
+                    loadInterstitial();
+                    notifyJs("interstitial", true);
+                }
             });
         }
 
@@ -213,23 +254,33 @@ public class MainActivity extends Activity {
         public void showRewarded() {
             runOnUiThread(() -> {
                 if (rewardedAd == null) {
-                    toast("Video not loaded yet — retrying…");
+                    // NEVER give free reward when no video actually played!
+                    toast("Video not ready (" + rewState + ")");
                     loadRewarded();
-                    notifyJs("rewarded", true);
+                    notifyJs("rewarded", false);
                     return;
                 }
-                RewardedAd ad = rewardedAd;
-                rewardedAd = null;
-                final boolean[] earned = {false};
-                ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                    @Override public void onAdDismissedFullScreenContent() { loadRewarded(); notifyJs("rewarded", earned[0]); }
-                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
-                        toast("Show Err " + e.getCode());
-                        loadRewarded();
-                        notifyJs("rewarded", false);
-                    }
-                });
-                ad.show(MainActivity.this, reward -> earned[0] = true);
+                try {
+                    RewardedAd ad = rewardedAd;
+                    rewardedAd = null;
+                    rewState = "SHOWING";
+                    final boolean[] earned = {false};
+                    ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                        @Override public void onAdShowedFullScreenContent() { rewState = "PLAYING"; }
+                        @Override public void onAdDismissedFullScreenContent() { loadRewarded(); notifyJs("rewarded", earned[0]); }
+                        @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                            rewState = "SHOW_ERR " + e.getCode();
+                            toast("Video " + rewState);
+                            loadRewarded();
+                            notifyJs("rewarded", false);
+                        }
+                    });
+                    ad.show(MainActivity.this, reward -> earned[0] = true);
+                } catch (Throwable t) {
+                    toast("Video exception: " + shortMsg(t.getMessage()));
+                    loadRewarded();
+                    notifyJs("rewarded", false);
+                }
             });
         }
     }
