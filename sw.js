@@ -1,4 +1,4 @@
-const CACHE_NAME = 'astra-arrow-v21';
+const CACHE_NAME = 'astra-arrow-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {

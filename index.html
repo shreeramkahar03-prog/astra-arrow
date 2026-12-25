@@ -383,9 +383,9 @@
       <div class="glass-panel modal-card">
         <div class="menu-head">
           <div>
-            <div class="badge"><span class="badge-dot"></span>Vortex Evolution v2</div>
+            <div class="badge"><span class="badge-dot"></span>Vortex Apex v3.0</div>
             <h1 class="title">ASTRA <span>ARROW</span></h1>
-            <p class="subtitle">30 Campaign stages, 5 biomes, 6 bosses, 20 trickshot puzzles, portals, gravity wells &amp; laser/storm arrows.</p>
+            <p class="subtitle">50 Campaign stages, 6 biomes, 10 bosses, 30 trickshot puzzles, moving gates, portals &amp; gravity wells.</p>
           </div>
           <div class="menu-stats">
             <div class="glass-pill pill"><span class="coin-dot"></span><span id="menuCoins" class="tabular">0</span></div>
@@ -400,14 +400,14 @@
 
         <div class="mode-grid">
           <button data-start-mode="campaign" class="mode-card">
-            <div class="mode-tag" style="color:var(--accent);">Campaign →</div>
-            <div class="mode-name">30 Stages &amp; 6 Bosses</div>
-            <div class="mode-desc">5 biomes: Neon, Solar, Frost, Lava &amp; Astral Void.</div>
+            <div id="campaignTag" class="mode-tag" style="color:var(--accent);">Campaign →</div>
+            <div class="mode-name">50 Stages &amp; 10 Bosses</div>
+            <div class="mode-desc">6 biomes incl. Quantum Apex &amp; sliding gates.</div>
           </button>
           <button data-start-mode="trickshot" class="mode-card">
-            <div class="mode-tag" style="color:var(--amber);">Trickshot →</div>
-            <div class="mode-name">20 Arena Puzzles</div>
-            <div class="mode-desc">Portals, gravity wells, glass, prisms &amp; banks.</div>
+            <div id="trickshotTag" class="mode-tag" style="color:var(--amber);">Trickshot →</div>
+            <div class="mode-name">30 Arena Puzzles</div>
+            <div class="mode-desc">Double gravity, moving mirrors, portals &amp; glass.</div>
           </button>
           <button data-start-mode="endless" class="mode-card">
             <div class="mode-tag" style="color:var(--emerald);">Endless →</div>
@@ -441,8 +441,8 @@
           <button id="closeLevelsBtn" class="icon-btn btn-secondary" style="width:34px;height:34px;">✕</button>
         </div>
         <div class="tab-row">
-          <button class="tab-btn active" data-lvl-tab="campaign">Campaign (30)</button>
-          <button class="tab-btn" data-lvl-tab="trickshot">Trickshot (20)</button>
+          <button class="tab-btn active" data-lvl-tab="campaign">Campaign (50)</button>
+          <button class="tab-btn" data-lvl-tab="trickshot">Trickshot (30)</button>
         </div>
         <div id="levelsGrid" class="level-grid"></div>
       </div>
@@ -534,13 +534,17 @@
 
     // ==================== BIOMES, SKINS, UPGRADES, ACHIEVEMENTS ====================
     const BIOMES = [
-      { id: 'neon',    name: 'Neon Horizon',    range: [1, 6],   sky: ['#020617','#0f172a','#164e63'], ridge1: 'rgba(30,41,59,0.78)', ridge2: 'rgba(15,23,42,0.94)', orb: 'rgba(56,189,248,0.34)', weather: 'stars',  accent: '#22d3ee' },
-      { id: 'solar',   name: 'Solar Dunes',     range: [7, 12],  sky: ['#451a03','#9a3412','#f59e0b'], ridge1: 'rgba(120,53,15,0.58)', ridge2: 'rgba(69,26,3,0.88)',  orb: 'rgba(254,240,138,0.6)', weather: 'dust',   accent: '#fbbf24' },
-      { id: 'frost',   name: 'Frost Citadel',   range: [13, 18], sky: ['#082f49','#0c4a6e','#38bdf8'], ridge1: 'rgba(125,211,252,0.32)', ridge2: 'rgba(15,23,42,0.78)', orb: 'rgba(224,242,254,0.65)', weather: 'snow',  accent: '#7dd3fc' },
-      { id: 'caldera', name: 'Crimson Caldera', range: [19, 24], sky: ['#1c0a0a','#450a0a','#991b1b'], ridge1: 'rgba(127,29,29,0.52)', ridge2: 'rgba(28,10,10,0.94)', orb: 'rgba(251,146,60,0.55)', weather: 'embers', accent: '#fb7185' },
-      { id: 'astral',  name: 'Astral Void',     range: [25, 30], sky: ['#09031c','#1e1b4b','#4c1d95'], ridge1: 'rgba(76,29,149,0.45)', ridge2: 'rgba(15,10,35,0.95)', orb: 'rgba(216,180,254,0.5)', weather: 'nebula', accent: '#c084fc' }
+      { id: 'neon',    name: 'Neon Horizon',    range: [1, 8],   sky: ['#020617','#0f172a','#164e63'], ridge1: 'rgba(30,41,59,0.78)', ridge2: 'rgba(15,23,42,0.94)', orb: 'rgba(56,189,248,0.34)', weather: 'stars',  accent: '#22d3ee' },
+      { id: 'solar',   name: 'Solar Dunes',     range: [9, 16],  sky: ['#451a03','#9a3412','#f59e0b'], ridge1: 'rgba(120,53,15,0.58)', ridge2: 'rgba(69,26,3,0.88)',  orb: 'rgba(254,240,138,0.6)', weather: 'dust',   accent: '#fbbf24' },
+      { id: 'frost',   name: 'Frost Citadel',   range: [17, 24], sky: ['#082f49','#0c4a6e','#38bdf8'], ridge1: 'rgba(125,211,252,0.32)', ridge2: 'rgba(15,23,42,0.78)', orb: 'rgba(224,242,254,0.65)', weather: 'snow',  accent: '#7dd3fc' },
+      { id: 'caldera', name: 'Crimson Caldera', range: [25, 32], sky: ['#1c0a0a','#450a0a','#991b1b'], ridge1: 'rgba(127,29,29,0.52)', ridge2: 'rgba(28,10,10,0.94)', orb: 'rgba(251,146,60,0.55)', weather: 'embers', accent: '#fb7185' },
+      { id: 'astral',  name: 'Astral Void',     range: [33, 40], sky: ['#09031c','#1e1b4b','#4c1d95'], ridge1: 'rgba(76,29,149,0.45)', ridge2: 'rgba(15,10,35,0.95)', orb: 'rgba(216,180,254,0.5)', weather: 'nebula', accent: '#c084fc' },
+      { id: 'quantum', name: 'Quantum Apex',    range: [41, 50], sky: ['#022c22','#064e3b','#0f766e'], ridge1: 'rgba(16,185,129,0.30)', ridge2: 'rgba(2,44,34,0.92)', orb: 'rgba(52,211,153,0.48)', weather: 'dust',   accent: '#34d399' }
     ];
-    const BOSS_NAMES = { 5: 'IRON CITADEL', 10: 'SANDSTORM COLOSSUS', 15: 'CRYO WARDEN', 20: 'MAGMA OVERLORD', 25: 'PLASMA HYDRA', 30: 'VORTEX SOVEREIGN' };
+    const BOSS_NAMES = {
+      5: 'IRON CITADEL', 10: 'SANDSTORM COLOSSUS', 15: 'CRYO WARDEN', 20: 'MAGMA OVERLORD', 25: 'PLASMA HYDRA',
+      30: 'VORTEX SOVEREIGN', 35: 'VOID LEVIATHAN', 40: 'ECLIPSE DREADNOUGHT', 45: 'OMEGA SENTINEL', 50: 'QUANTUM EMPEROR'
+    };
 
     const SKINS = {
       cyber:   { id: 'cyber',   name: 'Cyber Cyan',     cost: 0,   bow: '#22d3ee', string: '#e0f2fe', trail: '#06b6d4', glow: 'rgba(34,211,238,0.65)' },
@@ -803,6 +807,10 @@
       if (claimable > 0) { dot.textContent = String(claimable); dot.classList.remove('hidden'); }
       else dot.classList.add('hidden');
 
+      const ct = $('campaignTag'), tt = $('trickshotTag');
+      if (ct) ct.textContent = save.bestStage > 1 ? `Continue Stage ${Math.min(50, save.bestStage)} →` : 'Campaign →';
+      if (tt) tt.textContent = save.trickshotUnlocked > 1 ? `Continue Puzzle ${Math.min(30, save.trickshotUnlocked)} →` : 'Trickshot →';
+
       const giftBtn = $('dailyGiftBtn');
       if (save.dailyDate !== todayKey()) {
         const nextStreak = (save.dailyStreak % 7) + 1;
@@ -886,7 +894,8 @@
         name: opts.name || '', points: opts.points || 150
       });
     }
-    const addWall = (x1, y1, x2, y2, kind = 'reflect') => walls.push({ x1, y1, x2, y2, kind, broken: false }); // 'reflect' | 'solid' | 'glass'
+    const addWall = (x1, y1, x2, y2, kind = 'reflect', moveAmpY = 0, moveSpd = 0, moveAmpX = 0) =>
+      walls.push({ x1, y1, x2, y2, bx1: x1, by1: y1, bx2: x2, by2: y2, kind, broken: false, moveAmpY, moveAmpX, moveSpd, phase: Math.random() * Math.PI * 2 });
     const addPrism = (x, y, r = 23) => prisms.push({ x, y, r: r * unit(), angle: 0, cooldown: 0, pulse: 0 });
     const addTunnel = (x, y, w, h, fx, fy) => tunnels.push({ x, y, w, h, fx, fy });
     const addGravWell = (x, y, r = 74, strength = 680) => gravWells.push({ x, y, r: r * unit(), strength, phase: Math.random() * 6 });
@@ -910,21 +919,21 @@
       if (state.ammo[state.selectedArrow] <= 0) state.selectedArrow = 'steel';
     }
 
-    // ==================== 30 CAMPAIGN STAGES ====================
+    // ==================== 50 CAMPAIGN STAGES ====================
     function setupCampaignStage(stage) {
       clearEntities(); refillAmmo();
       const gy = groundY(), biome = getBiome(stage), isBoss = stage % 5 === 0;
-      state.wind = stage === 1 ? 0 : (Math.random() * 2 - 1) * Math.min(240, 38 + stage * 8);
+      state.wind = stage === 1 ? 0 : (Math.random() * 2 - 1) * Math.min(265, 34 + stage * 5.2);
       state.goldenTimer = 10 + Math.random() * 7;
 
       if (isBoss) {
         const tier = stage / 5;
         const bossHp = 8 + tier * 5;
         addTarget({
-          x: W * 0.78, y: gy - H * 0.35, r: 46 + tier * 1.5, kind: 'boss',
-          hp: bossHp, maxHp: bossHp, moveAmpY: H * 0.14, moveSpd: 0.9 + tier * 0.16,
-          shieldArc: Math.min(2.1, 1.35 + tier * 0.14), shieldAngle: Math.PI,
-          shieldSpin: 0.52 + tier * 0.16, shootInterval: Math.max(1.35, 2.7 - tier * 0.24),
+          x: W * 0.78, y: gy - H * 0.35, r: 44 + Math.min(10, tier), kind: 'boss',
+          hp: bossHp, maxHp: bossHp, moveAmpY: H * (0.12 + Math.min(0.06, tier * 0.008)), moveSpd: 0.9 + tier * 0.12,
+          shieldArc: Math.min(2.25, 1.3 + tier * 0.11), shieldAngle: Math.PI,
+          shieldSpin: 0.50 + tier * 0.12, shootInterval: Math.max(1.2, 2.75 - tier * 0.16),
           name: BOSS_NAMES[stage] || 'VORTEX TITAN', points: 1000 * tier
         });
         addWall(W * 0.54, gy * 0.13, W * 0.90, gy * 0.13, 'reflect');
@@ -933,50 +942,57 @@
         if (tier >= 2) addPortalPair(W * 0.42, gy * 0.20, W * 0.88, gy * 0.68, -2.5);
         if (tier >= 3) addGravWell(W * 0.58, gy * 0.42, 68, 520);
         if (tier >= 4) addTarget({ x: W * 0.63, y: gy * 0.26, r: 22, kind: 'turret', hp: 2, shootInterval: 3.1, points: 300 });
+        if (tier >= 6) addWall(W * 0.52, gy * 0.34, W * 0.52, gy * 0.64, 'reflect', H * 0.14, 1.5);
+        if (tier >= 8) addGravWell(W * 0.48, gy * 0.66, 62, 480);
+        if (tier >= 10) addTarget({ x: W * 0.66, y: gy * 0.62, r: 22, kind: 'turret', hp: 3, shieldArc: 1.4, shootInterval: 2.5, points: 500 });
         addCrystal(W * 0.36, gy - H * 0.60, 'heal');
         addCrystal(W * 0.60, gy - H * 0.58, 'focus');
-        showBanner(`BOSS • ${BOSS_NAMES[stage] || 'TITAN'}`, `${biome.name} — Stage ${stage}`, 2300);
+        showBanner(`BOSS ${tier}/10 • ${BOSS_NAMES[stage] || 'TITAN'}`, `${biome.name} — Stage ${stage}`, 2400);
         return;
       }
 
-      // Deterministic variety per stage (1..30)
       const seed = stage * 9301 + 49297;
       const rnd = (i) => Math.abs(Math.sin(seed + i * 12.9898) * 43758.5453) % 1;
-      const count = Math.min(8, 3 + Math.floor(stage * 0.42));
+      const count = Math.min(9, 3 + Math.floor(stage * 0.28));
 
       for (let i = 0; i < count; i++) {
         const lx = W * (0.43 + (i / Math.max(1, count - 1)) * 0.46);
-        const ly = Math.min(gy - 54, gy - H * (0.16 + rnd(i + 1) * 0.52));
+        const ly = Math.min(gy - 54, gy - H * (0.15 + rnd(i + 1) * 0.55));
         const r = rnd(i + 10);
-        const extraHp = stage >= 12 && r < 0.38 ? 2 : (stage >= 22 && r < 0.55 ? 3 : 1);
-        if (stage >= 3 && r < 0.28) {
-          addTarget({ x: lx, y: ly, r: 24, kind: 'turret', hp: extraHp, shieldArc: stage >= 6 ? 1.25 : 0, shootInterval: Math.max(2.1, 4.4 - stage * 0.08), points: 260 });
+        const extraHp = stage >= 36 && r < 0.45 ? 4 : (stage >= 22 && r < 0.5 ? 3 : (stage >= 12 && r < 0.4 ? 2 : 1));
+        if (stage >= 3 && r < 0.30) {
+          addTarget({ x: lx, y: ly, r: 24, kind: 'turret', hp: extraHp, shieldArc: stage >= 6 ? Math.min(1.8, 1.15 + stage * 0.012) : 0, shieldSpin: stage >= 24 ? 0.5 : 0, shootInterval: Math.max(1.9, 4.4 - stage * 0.05), points: 260 + stage * 5 });
         } else if (stage >= 2 || r < 0.65) {
-          addTarget({ x: lx, y: ly, r: 25, kind: 'drone', hp: extraHp, moveAmpY: 28 + rnd(i + 3) * 52, moveAmpX: stage >= 14 && i % 2 === 0 ? 22 : 0, moveSpd: 1.15 + rnd(i + 7) * 1.1 + stage * 0.04, points: 200 });
+          addTarget({ x: lx, y: ly, r: 25, kind: 'drone', hp: extraHp, moveAmpY: 28 + rnd(i + 3) * 54, moveAmpX: stage >= 14 && i % 2 === 0 ? 24 : 0, moveSpd: 1.15 + rnd(i + 7) * 1.1 + stage * 0.025, points: 200 + stage * 4 });
         } else {
           addTarget({ x: lx, y: ly, r: 27, kind: 'bullseye', hp: 1, points: 150 });
         }
       }
 
       addBarrel(W * (0.56 + rnd(40) * 0.24), gy - 21 * unit());
-      if (stage >= 2 && rnd(41) < 0.8) addPrism(W * (0.37 + rnd(42) * 0.14), gy - H * (0.30 + rnd(43) * 0.24), 22);
-      if (stage >= 4 && rnd(44) < 0.72) addWall(W * 0.49, gy - H * 0.36, W * 0.49, gy, stage >= 8 ? 'glass' : 'solid');
+      if (stage >= 2 && rnd(41) < 0.82) addPrism(W * (0.37 + rnd(42) * 0.14), gy - H * (0.30 + rnd(43) * 0.24), 22);
+      if (stage >= 4 && rnd(44) < 0.72) {
+        const sliding = stage >= 18 && rnd(55) < 0.6;
+        addWall(W * 0.49, gy - H * 0.36, W * 0.49, gy - (sliding ? H * 0.12 : 0), stage >= 8 && rnd(56) < 0.55 ? 'glass' : (sliding ? 'reflect' : 'solid'), sliding ? H * 0.14 : 0, sliding ? 1.4 : 0);
+      }
       if (stage >= 7) addWall(W * 0.56, gy * 0.14, W * 0.86, gy * 0.14, 'reflect');
-      if (stage >= 8 && rnd(45) < 0.6) addTunnel(W * 0.33, gy * 0.26, W * 0.11, gy * 0.54, 40, -340);
+      if (stage >= 9 && rnd(45) < 0.62) addTunnel(W * 0.33, gy * 0.26, W * 0.11, gy * 0.54, 40, -340);
       if (stage >= 13 && rnd(46) < 0.65) addPortalPair(W * 0.40, gy * 0.24, W * 0.88, gy * 0.68, -2.55);
       if (stage >= 17 && rnd(47) < 0.65) addGravWell(W * (0.55 + rnd(48) * 0.16), gy * 0.44, 72, 620);
-      addCrystal(W * (0.38 + rnd(49) * 0.35), gy * (0.25 + rnd(50) * 0.30), rnd(51) < 0.38 ? 'heal' : 'focus');
+      if (stage >= 33 && rnd(58) < 0.58) addGravWell(W * 0.72, gy * 0.28, 60, 500);
+      if (stage >= 41) addWall(W * 0.66, gy * 0.28, W * 0.66, gy * 0.58, 'glass', H * 0.12, 1.8);
+      addCrystal(W * (0.38 + rnd(49) * 0.35), gy * (0.25 + rnd(50) * 0.30), rnd(51) < 0.40 ? 'heal' : 'focus');
 
-      showBanner(`${biome.name} • STAGE ${stage}`, stage === 1 ? 'Drag back & shoot glowing bullseyes!' : (stage === 13 ? 'New: Warp Portals!' : (stage === 17 ? 'New: Gravity Wells!' : 'Aim for combos & Fever ×2!')), 1950);
+      showBanner(`${biome.name} • STAGE ${stage}`, stage === 1 ? 'Drag back & shoot glowing bullseyes!' : (stage === 18 ? 'New: Moving Laser Gates!' : (stage === 41 ? 'Welcome to Quantum Apex!' : 'Aim for combos & Fever ×2!')), 1950);
     }
 
-    // ==================== 20 TRICKSHOT PUZZLES ====================
+    // ==================== 30 TRICKSHOT PUZZLES ====================
     function setupTrickshotLevel(lvl) {
       clearEntities();
       const gy = groundY(), q = save.upgrades.quiver || 0;
       state.wind = 0;
       state.ammo = { steel: Infinity, split: 3 + q, blast: 2 + q, bounce: 5 + q, pierce: 2 + q, shock: 2 + q };
-      const idx = ((lvl - 1) % 12) + 1;
+      const idx = ((lvl - 1) % 18) + 1;
 
       if (idx === 1) {
         state.arrowsLeft = 5; state.selectedArrow = 'bounce';
@@ -1063,20 +1079,69 @@
         addTarget({ x: W * 0.65, y: gy * 0.26, r: 25, kind: 'turret', shieldArc: 1.5, points: 480 });
         addTarget({ x: W * 0.78, y: gy * 0.54, r: 24, kind: 'drone', moveAmpY: 28, points: 480 });
         showBanner(`PUZZLE ${lvl}: VORTEX MAZE`, 'Portal + Gravity + Glass Barrier!', 2500);
+      } else if (idx === 12) {
+        state.arrowsLeft = 5; state.selectedArrow = 'bounce';
+        addWall(W * 0.50, gy * 0.26, W * 0.50, gy * 0.60, 'solid', H * 0.18, 1.8);
+        addWall(W * 0.54, gy * 0.12, W * 0.88, gy * 0.12, 'reflect');
+        addTarget({ x: W * 0.76, y: gy * 0.42, r: 25, kind: 'turret', shieldArc: 1.5, points: 520 });
+        addTarget({ x: W * 0.84, y: gy * 0.66, r: 24, kind: 'drone', moveAmpY: 22, points: 500 });
+        showBanner(`PUZZLE ${lvl}: MOVING GATE`, 'Time the sliding door or bank above!', 2500);
+      } else if (idx === 13) {
+        state.arrowsLeft = 5; state.selectedArrow = 'steel';
+        addGravWell(W * 0.46, gy * 0.30, 74, 820);
+        addGravWell(W * 0.68, gy * 0.62, 74, 820);
+        addTarget({ x: W * 0.84, y: gy * 0.40, r: 26, kind: 'bullseye', points: 560 });
+        addTarget({ x: W * 0.82, y: gy * 0.72, r: 25, kind: 'drone', moveAmpY: 20, points: 520 });
+        showBanner(`PUZZLE ${lvl}: S-CURVE GRAVITY`, 'Dual black holes bend your arrow!', 2500);
+      } else if (idx === 14) {
+        state.arrowsLeft = 5; state.selectedArrow = 'bounce';
+        addPortalPair(W * 0.38, gy * 0.60, W * 0.78, gy * 0.18, 0.9);
+        addWall(W * 0.62, gy * 0.12, W * 0.92, gy * 0.42, 'reflect');
+        addBarrel(W * 0.74, gy - 21 * unit());
+        addTarget({ x: W * 0.70, y: gy * 0.64, r: 25, kind: 'turret', shieldArc: 1.6, points: 550 });
+        addTarget({ x: W * 0.84, y: gy * 0.66, r: 25, kind: 'bullseye', points: 550 });
+        showBanner(`PUZZLE ${lvl}: PORTAL BANK`, 'Warp → ricochet mirror → barrel boom!', 2500);
+      } else if (idx === 15) {
+        state.arrowsLeft = 4; state.selectedArrow = 'pierce';
+        addWall(W * 0.44, gy * 0.16, W * 0.44, gy, 'glass');
+        addWall(W * 0.56, gy * 0.16, W * 0.56, gy, 'glass', H * 0.08, 1.4);
+        addWall(W * 0.68, gy * 0.16, W * 0.68, gy, 'glass');
+        addTarget({ x: W * 0.50, y: gy * 0.46, r: 24, kind: 'turret', hp: 2, shieldArc: 1.5, points: 560 });
+        addTarget({ x: W * 0.62, y: gy * 0.46, r: 24, kind: 'turret', hp: 2, shieldArc: 1.5, points: 560 });
+        addTarget({ x: W * 0.80, y: gy * 0.46, r: 25, kind: 'bullseye', points: 540 });
+        showBanner(`PUZZLE ${lvl}: GLASS FORTRESS`, 'Shatter every pane with Laser Pierce!', 2500);
+      } else if (idx === 16) {
+        state.arrowsLeft = 4; state.selectedArrow = 'shock';
+        addWall(W * 0.52, gy * 0.28, W * 0.52, gy * 0.72, 'reflect', H * 0.16, 1.7);
+        addTarget({ x: W * 0.68, y: gy * 0.28, r: 24, kind: 'drone', moveAmpY: 26, points: 520 });
+        addTarget({ x: W * 0.76, y: gy * 0.50, r: 24, kind: 'turret', hp: 2, shieldArc: 1.4, points: 560 });
+        addTarget({ x: W * 0.85, y: gy * 0.34, r: 24, kind: 'drone', moveAmpY: 24, points: 520 });
+        addTarget({ x: W * 0.80, y: gy * 0.70, r: 24, kind: 'bullseye', points: 520 });
+        showBanner(`PUZZLE ${lvl}: STORM OVERLOAD`, 'Chain lightning behind the moving gate!', 2500);
+      } else if (idx === 17) {
+        state.arrowsLeft = 5; state.selectedArrow = 'split';
+        addTunnel(W * 0.30, gy * 0.20, W * 0.11, gy * 0.66, 120, -400);
+        addPrism(W * 0.52, gy * 0.28, 25);
+        addBarrel(W * 0.82, gy - 21 * unit());
+        addTarget({ x: W * 0.74, y: gy * 0.20, r: 24, kind: 'drone', moveAmpX: 28, points: 550 });
+        addTarget({ x: W * 0.78, y: gy * 0.44, r: 24, kind: 'turret', hp: 2, shieldArc: 1.3, points: 580 });
+        addTarget({ x: W * 0.86, y: gy * 0.60, r: 24, kind: 'bullseye', points: 540 });
+        showBanner(`PUZZLE ${lvl}: PRISM STORM`, 'Updraft + Split Fan + Prism mayhem!', 2500);
       } else {
         state.arrowsLeft = 5; state.selectedArrow = 'pierce';
         addTunnel(W * 0.28, gy * 0.30, W * 0.11, gy * 0.56, 110, -340);
         addPrism(W * 0.48, gy * 0.30, 24);
-        addPortalPair(W * 0.60, gy * 0.68, W * 0.88, gy * 0.26, 2.8);
-        addWall(W * 0.46, gy * 0.55, W * 0.46, gy, 'solid');
+        addGravWell(W * 0.66, gy * 0.40, 68, 560);
+        addPortalPair(W * 0.58, gy * 0.68, W * 0.88, gy * 0.24, 2.75);
+        addWall(W * 0.46, gy * 0.48, W * 0.46, gy * 0.78, 'reflect', H * 0.12, 1.5);
         addWall(W * 0.68, gy * 0.10, W * 0.92, gy * 0.28, 'reflect');
         addBarrel(W * 0.78, gy - 21 * unit());
-        addTarget({ x: W * 0.76, y: gy * 0.52, r: 25, kind: 'turret', hp: lvl > 12 ? 2 : 1, shieldArc: 1.4, points: 520 });
-        addTarget({ x: W * 0.86, y: gy * 0.34, r: 24, kind: 'drone', moveAmpY: 32, points: 500 });
-        addTarget({ x: W * 0.64, y: gy - 70 * unit(), r: 24, points: 450 });
-        showBanner(`PUZZLE ${lvl}: GRAND MASTER`, 'Use every physics trick in the arena!', 2600);
+        addTarget({ x: W * 0.76, y: gy * 0.52, r: 25, kind: 'turret', hp: 2, shieldArc: 1.5, points: 620 });
+        addTarget({ x: W * 0.86, y: gy * 0.34, r: 24, kind: 'drone', hp: 2, moveAmpY: 32, points: 600 });
+        addTarget({ x: W * 0.64, y: gy - 70 * unit(), r: 24, points: 560 });
+        showBanner(`PUZZLE ${lvl}: APEX TRIAL`, 'Every physics mechanic combined!', 2700);
       }
-      if (lvl > 12) { state.arrowsLeft = Math.max(3, state.arrowsLeft - 1); }
+      if (lvl > 18) state.arrowsLeft = Math.max(4, state.arrowsLeft - 1);
       state.arrowsLeftMax = state.arrowsLeft;
     }
 
@@ -1547,6 +1612,15 @@
         }
       });
 
+      walls.forEach(w => {
+        if (!w.broken && w.moveSpd) {
+          w.phase += dt * w.moveSpd;
+          const dy = Math.sin(w.phase) * (w.moveAmpY || 0);
+          const dx = Math.cos(w.phase) * (w.moveAmpX || 0);
+          w.x1 = w.bx1 + dx; w.x2 = w.bx2 + dx;
+          w.y1 = w.by1 + dy; w.y2 = w.by2 + dy;
+        }
+      });
       prisms.forEach(p => { p.angle += dt * 0.9; if (p.cooldown > 0) p.cooldown -= dt; if (p.pulse > 0) p.pulse = Math.max(0, p.pulse - dt * 3); });
       portals.forEach(p => { p.phase += dt * 4; });
       gravWells.forEach(g => { g.phase += dt * 2.8; });
@@ -2070,8 +2144,12 @@
     });
     window.addEventListener('keyup', (e) => { if (e.code === 'Space') state.focusActive = false; });
 
-    // Menu buttons
-    document.querySelectorAll('[data-start-mode]').forEach(btn => btn.addEventListener('click', () => startMode(btn.dataset.startMode, 1)));
+    // Menu buttons (resume from latest unlocked level!)
+    document.querySelectorAll('[data-start-mode]').forEach(btn => btn.addEventListener('click', () => {
+      const m = btn.dataset.startMode;
+      const lvl = m === 'campaign' ? Math.min(50, save.bestStage || 1) : (m === 'trickshot' ? Math.min(30, save.trickshotUnlocked || 1) : 1);
+      startMode(m, lvl);
+    }));
     document.querySelectorAll('[data-lvl-tab]').forEach(btn => btn.addEventListener('click', () => openLevels(btn.dataset.lvlTab)));
     $('openLevelsBtn').addEventListener('click', () => openLevels('campaign'));
     $('closeLevelsBtn').addEventListener('click', () => levelsOverlay.classList.add('hidden'));
